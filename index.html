@@ -1024,11 +1024,163 @@
     box-shadow: 0 0 22px color-mix(in srgb, var(--pad-accent) 32%, transparent);
   }
 
+  .pad-stop-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #f43f5e;
+    background: #e11d48;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.1;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.45);
+    transition: transform 0.08s ease, background-color 0.12s ease;
+  }
+
+  .pad-stop-btn:hover {
+    background: #be123c;
+  }
+
+  .pad-stop-btn:active {
+    transform: scale(0.94);
+  }
+
+  .pad.playing .pad-stop-btn {
+    display: inline-flex;
+  }
+
   .pad.drag-over {
     border-color: var(--accent-cyan);
     border-style: solid;
     background: rgba(34, 211, 238, 0.16);
     box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+  }
+
+  .grid-drop-overlay {
+    position: fixed;
+    inset: 14px;
+    border-radius: 18px;
+    border: 3px dashed var(--accent-cyan);
+    background: rgba(11, 14, 20, 0.84);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 250;
+    pointer-events: none;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .grid-drop-overlay.show {
+    display: flex;
+  }
+
+  .single-drag-banner {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(11, 14, 20, 0.92);
+    border: 1.5px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    z-index: 260;
+    pointer-events: none;
+    display: none;
+    white-space: nowrap;
+  }
+
+  body.single-file-dragging .single-drag-banner {
+    display: block;
+  }
+
+  body.single-file-dragging .pad {
+    border-style: dashed;
+    border-color: rgba(34, 211, 238, 0.45);
+  }
+
+  body.single-file-dragging .pad.drag-over {
+    border-style: solid;
+    border-color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.22);
+    transform: scale(1.02);
+    z-index: 10;
+  }
+
+  body.single-file-dragging .pad.drag-over::after {
+    content: "ここにドロップ";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(11, 14, 20, 0.62);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .key-conflict-box {
+    display: none;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .key-conflict-box.show {
+    display: block;
+  }
+
+  body[data-theme="light"] .key-conflict-box {
+    color: #92400e;
+    background: rgba(245, 158, 11, 0.18);
+  }
+
+  .grid-drop-overlay .drop-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+  }
+
+  .grid-drop-overlay .drop-sub {
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+
+  .stop-key-btn {
+    padding: 6px 8px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+  }
+
+  .stop-key-btn.listening {
+    border-color: var(--accent-amber);
+    background: rgba(245, 158, 11, 0.25);
+    color: #fef3c7;
+    animation: pulseBorder 1s infinite;
   }
 
   .pad-top {
@@ -1079,6 +1231,17 @@
     background: rgba(34, 211, 238, 0.14);
     border: 1px solid rgba(34, 211, 238, 0.35);
     color: #a5f3fc;
+  }
+
+  .pad-stop-key-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    color: #fda4af;
   }
 
   .mode-badge {
@@ -1500,11 +1663,12 @@
       <option value="3.0">3.0秒</option>
     </select>
 
-    <button type="button" id="stopAllBtn" class="btn btn-panic" title="全音を即座に停止 (Esc / Space)">
+    <button type="button" id="stopAllBtn" class="btn btn-panic" title="全音を即座に停止 (Esc / Space / 設定キー)">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
       <span>全停止</span>
-      <span class="kbd-hint">Esc</span>
+      <span class="kbd-hint" id="stopKeyHint">Esc / Space</span>
     </button>
+    <button type="button" id="setStopKeyBtn" class="btn stop-key-btn" title="ワンタッチ停止キーを好きな物理キーに変更">停止キー変更</button>
 
     <button type="button" id="liveLockBtn" class="btn btn-lock" title="本番中の誤操作を防ぐため編集をロック">
       <svg id="lockIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
@@ -1621,7 +1785,8 @@
 <footer class="footer-shortcuts">
   <span>各パッドのキー: 即発音</span>
   <span>個別VOLキー: 再生中でもリアルタイム音量調整</span>
-  <span>Esc / Space: 緊急全停止</span>
+  <span>Shift + 発音キー / 右クリック: 個別停止</span>
+  <span>Esc / Space / Backspace: 緊急全停止</span>
   <span>Shift + Space: フェードアウト</span>
   <span>F1〜F8: ファイル(セット)切替</span>
 </footer>
@@ -1693,6 +1858,19 @@
         </div>
       </div>
     </div>
+
+    <div class="field">
+      <span class="field-label">個別 停止キー（この音だけ止める）</span>
+      <div class="key-learn-group">
+        <button type="button" id="learnStopKeyBtn" class="btn learn-btn">
+          <span id="learnStopKeyLabel">未設定</span>
+          <span class="kbd-hint">設定</span>
+        </button>
+        <button type="button" id="clearStopKeyBtn" class="btn learn-clear-btn" title="個別停止キーを解除">✕</button>
+      </div>
+    </div>
+
+    <div class="key-conflict-box" id="modalKeyConflictBox" role="alert"></div>
 
     <div class="grid-2">
       <div class="field">
@@ -1811,6 +1989,13 @@
   </div>
 </div>
 
+<div class="single-drag-banner" aria-hidden="true">好きなパッドにそのままドロップして追加</div>
+
+<div class="grid-drop-overlay" id="gridDropOverlay" aria-hidden="true">
+  <div class="drop-title">ここに音声ファイルをドロップ</div>
+  <div class="drop-sub">複数ファイル（MP3 / WAV / M4A / OGG）をまとめて空き枠に追加します</div>
+</div>
+
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
 <script>
@@ -1858,6 +2043,7 @@
     fadeDuration: 1.5,
     theme: 'dark',
     hideEmpty: false,
+    stopKeyCode: '',
     presets: [],
     banks: []
   };
@@ -1889,6 +2075,11 @@
   const fadeAllBtn = document.getElementById('fadeAllBtn');
   const fadeDurationSelect = document.getElementById('fadeDurationSelect');
   const stopAllBtn = document.getElementById('stopAllBtn');
+  const stopKeyHint = document.getElementById('stopKeyHint');
+  const setStopKeyBtn = document.getElementById('setStopKeyBtn');
+  const gridDropOverlay = document.getElementById('gridDropOverlay');
+  let listeningForStopKey = false;
+  let windowDragDepth = 0;
   const liveLockBtn = document.getElementById('liveLockBtn');
   const liveLockText = document.getElementById('liveLockText');
   const lockIcon = document.getElementById('lockIcon');
@@ -1963,6 +2154,10 @@
   const learnVolDownBtn = document.getElementById('learnVolDownBtn');
   const learnVolDownLabel = document.getElementById('learnVolDownLabel');
   const clearVolDownBtn = document.getElementById('clearVolDownBtn');
+  const learnStopKeyBtn = document.getElementById('learnStopKeyBtn');
+  const learnStopKeyLabel = document.getElementById('learnStopKeyLabel');
+  const clearStopKeyBtn = document.getElementById('clearStopKeyBtn');
+  const modalKeyConflictBox = document.getElementById('modalKeyConflictBox');
   const padModeSelect = document.getElementById('padModeSelect');
   const padVolRange = document.getElementById('padVolRange');
   const padVolText = document.getElementById('padVolText');
@@ -2067,6 +2262,7 @@
       midiNote: null,
       volUpKey: '',
       volDownKey: '',
+      stopKey: '',
       mode: 'retrigger',
       volume: 1.0,
       color: PALETTE[idx % 6],
@@ -2547,6 +2743,7 @@
         fadeDuration: state.fadeDuration,
         theme: state.theme,
         hideEmpty: state.hideEmpty,
+        stopKeyCode: state.stopKeyCode,
         presets: state.presets,
         banks: state.banks
       }, 'state');
@@ -2584,6 +2781,7 @@
             state.fadeDuration = metaReq.result.fadeDuration ?? 1.5;
             state.theme = metaReq.result.theme || 'dark';
             state.hideEmpty = Boolean(metaReq.result.hideEmpty);
+            state.stopKeyCode = metaReq.result.stopKeyCode || '';
             state.presets = Array.isArray(metaReq.result.presets) ? metaReq.result.presets : [];
             state.banks = metaReq.result.banks.map((b, idx) => {
               const id = b.id || `legacy_${idx}`;
@@ -2792,6 +2990,9 @@
       const volKeyHtml = (pad.volUpKey || pad.volDownKey)
         ? `<span class="vol-key-badge" title="個別ボリュームキー">VOL ${pad.volDownKey ? escapeHtml(formatKeyCode(pad.volDownKey)) : '-'}/${pad.volUpKey ? escapeHtml(formatKeyCode(pad.volUpKey)) : '-'}</span>`
         : '';
+      const stopKeyHtml = pad.stopKey
+        ? `<span class="pad-stop-key-badge" title="個別停止キー">■ ${escapeHtml(formatKeyCode(pad.stopKey))}</span>`
+        : '';
 
       card.innerHTML = `
         <div class="pad-top">
@@ -2800,6 +3001,7 @@
             <button type="button" class="key-badge-btn ${inlineKeyPadIdx === idx ? 'listening' : ''}" title="クリックして物理キーを直接割り当て">${inlineKeyPadIdx === idx ? 'キー待ち...' : escapeHtml(formatKeyCode(pad.keyCode))}</button>
             ${midiHtml}
             ${volKeyHtml}
+            ${stopKeyHtml}
             ${hasAudio ? `<span class="mode-badge">${MODE_LABELS[pad.mode] || '頭出し'}</span>` : ''}
           </div>
           <div class="pad-top-actions">
@@ -2829,7 +3031,10 @@
           </div>
           <div class="pad-meta-row">
             <span class="pad-vol-pct">VOL ${Math.round(pad.volume * 100)}%</span>
-            <span class="pad-time">${pad.duration ? formatTime(pad.duration) : '--:--'}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="pad-stop-btn" title="この音だけ停止 (右クリック / Shift+発音キー)" aria-label="この音だけ停止">■ 停止</button>
+              <span class="pad-time">${pad.duration ? formatTime(pad.duration) : '--:--'}</span>
+            </div>
           </div>
         </div>
         <div class="pad-progress-track">
@@ -2866,6 +3071,14 @@
         e.stopPropagation();
         if (state.liveLocked) return;
         await removePadAt(state.activeBank, idx);
+      });
+
+      const stopOneBtn = card.querySelector('.pad-stop-btn');
+      stopOneBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      stopOneBtn.addEventListener('pointerup', (e) => e.stopPropagation());
+      stopOneBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stopPadVoices(padKey(state.activeBank, idx), 0.02);
       });
 
       const keyBadgeBtn = card.querySelector('.key-badge-btn');
@@ -2929,7 +3142,7 @@
 
       card.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        if (e.target.closest('.pad-edit-btn, .pad-remove-btn, .pad-vol-btn, .pad-vol-slider, .pad-vol-steps, .pad-color-dot, .key-badge-btn')) return;
+        if (e.target.closest('.pad-edit-btn, .pad-remove-btn, .pad-stop-btn, .pad-vol-btn, .pad-vol-slider, .pad-vol-steps, .pad-color-dot, .key-badge-btn')) return;
 
         if (bulkMode) {
           if (selectedPadIndices.has(idx)) selectedPadIndices.delete(idx);
@@ -3007,6 +3220,11 @@
         }
       });
 
+      card.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        stopPadVoices(padKey(state.activeBank, idx), 0.02);
+      });
+
       // Drag & Drop MP3 directly onto pad
       card.addEventListener('dragover', (e) => {
         if (state.liveLocked) return;
@@ -3020,14 +3238,11 @@
 
       card.addEventListener('drop', async (e) => {
         card.classList.remove('drag-over');
+        clearDragVisuals();
         if (state.liveLocked) return;
         e.preventDefault();
-        const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name));
-        if (!files.length) {
-          showToast('音声ファイル（MP3 / WAV / M4Aなど）をドロップしてください', 'warn');
-          return;
-        }
-        await loadFileIntoPad(state.activeBank, idx, files[0]);
+        e.stopPropagation();
+        await addMultipleFilesToBank(state.activeBank, e.dataTransfer.files, idx);
       });
 
       padGrid.appendChild(card);
@@ -3077,17 +3292,78 @@
   }
 
   // ---- Edit Modal ----
+  function describeKeyConflicts(bankIdx, targetPadIdx, keyCode, roleLabel) {
+    if (!keyCode) return [];
+    const notes = [];
+    const label = formatKeyCode(keyCode);
+
+    // Check global stop keys
+    if (state.stopKeyCode && keyCode === state.stopKeyCode) {
+      notes.push(`「${label}」は全体の停止キーと重複しています（全体停止が優先されます）`);
+    } else if (keyCode === 'Escape' || keyCode === 'Space' || keyCode === 'Backspace') {
+      notes.push(`「${label}」は標準の全体停止キーと重複しています（全体停止が優先されます）`);
+    }
+
+    const bank = state.banks[bankIdx];
+    if (!bank) return notes;
+
+    bank.pads.forEach((p, i) => {
+      const pName = p.name || `パッド${i + 1}`;
+      const isSelf = (i === targetPadIdx);
+
+      if (p.stopKey === keyCode && !(isSelf && roleLabel === '個別停止キー')) {
+        const prio = roleLabel === '個別停止キー' ? '同じ個別停止キー同士です' : '個別停止キーが優先されます';
+        notes.push(`「${label}」は${pName}の個別停止キーと重複（${prio}）`);
+      }
+      if (p.keyCode === keyCode && !(isSelf && roleLabel === '再生キー')) {
+        const prio = roleLabel === '個別停止キー' ? '個別停止キーが優先されます' : (roleLabel === '音量キー' ? '音量キーが優先されます' : '両方が反応する可能性があります');
+        notes.push(`「${label}」は${pName}の再生キーと重複（${prio}）`);
+      }
+      if ((p.volUpKey === keyCode || p.volDownKey === keyCode) && !(isSelf && roleLabel === '音量キー')) {
+        const vRole = p.volUpKey === keyCode ? '音量アップキー' : '音量ダウンキー';
+        const prio = roleLabel === '個別停止キー' ? '個別停止キーが優先されます' : '音量キーが優先されます';
+        notes.push(`「${label}」は${pName}の${vRole}と重複（${prio}）`);
+      }
+    });
+    return notes;
+  }
+
+  function updateModalConflictBox() {
+    if (!tempEdit || editingPadIdx === null) {
+      modalKeyConflictBox.classList.remove('show');
+      modalKeyConflictBox.textContent = '';
+      return;
+    }
+    const all = [
+      ...describeKeyConflicts(state.activeBank, editingPadIdx, tempEdit.keyCode, '再生キー'),
+      ...describeKeyConflicts(state.activeBank, editingPadIdx, tempEdit.stopKey, '個別停止キー'),
+      ...describeKeyConflicts(state.activeBank, editingPadIdx, tempEdit.volUpKey, '音量キー'),
+      ...describeKeyConflicts(state.activeBank, editingPadIdx, tempEdit.volDownKey, '音量キー')
+    ];
+    const unique = Array.from(new Set(all));
+    if (unique.length) {
+      modalKeyConflictBox.innerHTML = '⚠️ ' + unique.map(escapeHtml).join('<br>⚠️ ');
+      modalKeyConflictBox.classList.add('show');
+    } else {
+      modalKeyConflictBox.classList.remove('show');
+      modalKeyConflictBox.textContent = '';
+    }
+  }
+
   function clearLearnListeningUI() {
     listeningFor = null;
     learnKeyBtn.classList.remove('listening');
     learnMidiBtn.classList.remove('listening');
     learnVolUpBtn.classList.remove('listening');
     learnVolDownBtn.classList.remove('listening');
+    learnStopKeyBtn.classList.remove('listening');
     if (tempEdit) {
       learnKeyLabel.textContent = formatKeyCode(tempEdit.keyCode);
       learnMidiLabel.textContent = formatMidiNote(tempEdit.midiNote);
       learnVolUpLabel.textContent = formatKeyCode(tempEdit.volUpKey);
       learnVolDownLabel.textContent = formatKeyCode(tempEdit.volDownKey);
+      learnStopKeyLabel.textContent = formatKeyCode(tempEdit.stopKey);
+      updateModalConflictBox();
     }
   }
 
@@ -3392,21 +3668,31 @@
   window.addEventListener('keydown', (e) => {
     // Modal key learning
     if (editModal.classList.contains('open')) {
-      if (listeningFor === 'key' || listeningFor === 'volUp' || listeningFor === 'volDown') {
+      if (listeningFor === 'key' || listeningFor === 'volUp' || listeningFor === 'volDown' || listeningFor === 'stopKey') {
         e.preventDefault();
         if (e.code === 'Escape') {
           clearLearnListeningUI();
           return;
         }
+        let roleLabel = '再生キー';
         if (listeningFor === 'key') {
           tempEdit.keyCode = e.code;
-          showToast(`発音キー「${formatKeyCode(e.code)}」を割り当てました`);
+          roleLabel = '再生キー';
         } else if (listeningFor === 'volUp') {
           tempEdit.volUpKey = e.code;
-          showToast(`音量アップキー「${formatKeyCode(e.code)}」を割り当てました`);
+          roleLabel = '音量キー';
         } else if (listeningFor === 'volDown') {
           tempEdit.volDownKey = e.code;
-          showToast(`音量ダウンキー「${formatKeyCode(e.code)}」を割り当てました`);
+          roleLabel = '音量キー';
+        } else if (listeningFor === 'stopKey') {
+          tempEdit.stopKey = e.code;
+          roleLabel = '個別停止キー';
+        }
+        const conflicts = describeKeyConflicts(state.activeBank, editingPadIdx, e.code, roleLabel);
+        if (conflicts.length) {
+          showToast(`⚠️ ${conflicts[0]}`, 'warn');
+        } else {
+          showToast(`${roleLabel}「${formatKeyCode(e.code)}」を割り当てました`);
         }
         clearLearnListeningUI();
         return;
@@ -3467,8 +3753,38 @@
     const isTextInput = (tag === 'TEXTAREA') || (tag === 'INPUT' && !['range', 'button', 'checkbox', 'radio', 'color'].includes(activeEl.type));
     if (isTextInput) return;
 
-    // Global transport shortcuts
-    if (e.code === 'Escape') {
+    // Handle custom stop-key learning
+    if (listeningForStopKey) {
+      e.preventDefault();
+      if (e.code === 'Escape') {
+        state.stopKeyCode = '';
+        listeningForStopKey = false;
+        saveMetaToDB();
+        updateStopKeyUI();
+        showToast('停止キーを標準 (Esc / Space) に戻しました');
+      } else {
+        state.stopKeyCode = e.code;
+        listeningForStopKey = false;
+        saveMetaToDB();
+        updateStopKeyUI();
+        const bank = state.banks[state.activeBank];
+        const hitPad = bank && bank.pads.find(p => p.keyCode === e.code || p.stopKey === e.code || p.volUpKey === e.code || p.volDownKey === e.code);
+        if (hitPad) {
+          showToast(`⚠️ 「${formatKeyCode(e.code)}」は${hitPad.name || '別パッド'}のキーと重複（全体停止が優先）`, 'warn');
+        } else {
+          showToast(`ワンタッチ全停止キーを「${formatKeyCode(e.code)}」に設定しました`);
+        }
+      }
+      return;
+    }
+
+    // Global transport shortcuts (1-touch stop)
+    if (state.stopKeyCode && e.code === state.stopKeyCode) {
+      e.preventDefault();
+      stopAllSounds(0);
+      return;
+    }
+    if (e.code === 'Escape' || e.code === 'Backspace') {
       e.preventDefault();
       stopAllSounds(0);
       return;
@@ -3496,6 +3812,17 @@
     const bank = state.banks[state.activeBank];
     if (!bank) return;
 
+    // Individual pad stop keys
+    let stopMatched = false;
+    bank.pads.forEach((pad, idx) => {
+      if (pad.stopKey && pad.stopKey === e.code) {
+        e.preventDefault();
+        stopPadVoices(padKey(state.activeBank, idx), 0.02);
+        stopMatched = true;
+      }
+    });
+    if (stopMatched) return;
+
     // Individual pad volume keys (allow repeat for smooth holding)
     let volMatched = false;
     bank.pads.forEach((pad, idx) => {
@@ -3513,10 +3840,14 @@
 
     if (e.repeat) return;
 
-    // Match pad trigger key in active bank
+    // Match pad trigger key in active bank (Shift+key stops ONLY that pad)
     bank.pads.forEach((pad, idx) => {
       if (pad.keyCode && pad.keyCode === e.code) {
         e.preventDefault();
+        if (e.shiftKey) {
+          stopPadVoices(padKey(state.activeBank, idx), 0.02);
+          return;
+        }
         if (pad.mode === 'hold') {
           heldKeyPads.add(`${state.activeBank}|${idx}|${e.code}`);
         }
@@ -3582,23 +3913,66 @@
   });
 
   batchUploadBtn.addEventListener('click', () => batchFileInput.click());
+
+  setStopKeyBtn.addEventListener('click', () => {
+    listeningForStopKey = !listeningForStopKey;
+    inlineKeyPadIdx = null;
+    updateStopKeyUI();
+    if (listeningForStopKey) {
+      showToast('ワンタッチ全停止に割り当てたいキーを押してください（Escで解除）');
+    }
+  });
+
+  // Whole-window drag & drop: single file keeps pads visible; multiple files show full-screen overlay
+  function hasDraggedFiles(e) {
+    return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  }
+  function getDraggedFileCount(e) {
+    if (!e.dataTransfer) return 0;
+    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      return Array.from(e.dataTransfer.items).filter(it => it.kind === 'file').length;
+    }
+    return (e.dataTransfer.files && e.dataTransfer.files.length) || 0;
+  }
+  function clearDragVisuals() {
+    windowDragDepth = 0;
+    gridDropOverlay.classList.remove('show');
+    document.body.classList.remove('single-file-dragging');
+  }
+  window.addEventListener('dragenter', (e) => {
+    if (state.liveLocked || editModal.classList.contains('open')) return;
+    if (!hasDraggedFiles(e) || draggedBankIdx !== null) return;
+    windowDragDepth++;
+    const count = getDraggedFileCount(e);
+    if (count >= 2) {
+      document.body.classList.remove('single-file-dragging');
+      gridDropOverlay.classList.add('show');
+    } else {
+      gridDropOverlay.classList.remove('show');
+      document.body.classList.add('single-file-dragging');
+    }
+  });
+  window.addEventListener('dragover', (e) => {
+    if (state.liveLocked || editModal.classList.contains('open')) return;
+    if (!hasDraggedFiles(e) || draggedBankIdx !== null) return;
+    e.preventDefault();
+  });
+  window.addEventListener('dragleave', (e) => {
+    if (!hasDraggedFiles(e)) return;
+    windowDragDepth = Math.max(0, windowDragDepth - 1);
+    if (windowDragDepth === 0) clearDragVisuals();
+  });
+  window.addEventListener('drop', async (e) => {
+    clearDragVisuals();
+    if (state.liveLocked || editModal.classList.contains('open')) return;
+    if (!hasDraggedFiles(e) || draggedBankIdx !== null) return;
+    e.preventDefault();
+    await addMultipleFilesToBank(state.activeBank, e.dataTransfer.files, null);
+  });
   batchFileInput.addEventListener('change', async () => {
     const files = Array.from(batchFileInput.files || []);
     if (!files.length) return;
-    const bank = state.banks[state.activeBank];
-    let assigned = 0;
-    for (const file of files) {
-      let emptyIdx = bank.pads.findIndex(p => !p.fileName && !p.builtinSynth);
-      if (emptyIdx === -1) {
-        bank.pads.push(createEmptyPad(bank.pads.length));
-        emptyIdx = bank.pads.length - 1;
-      }
-      const ok = await loadFileIntoPad(state.activeBank, emptyIdx, file);
-      if (ok) assigned++;
-    }
-    if (assigned > 1) {
-      showToast(`${assigned}個の音源を空きパッドに一括登録しました`);
-    }
+    await addMultipleFilesToBank(state.activeBank, files, null);
     batchFileInput.value = '';
   });
 
@@ -3732,6 +4106,7 @@
   learnMidiBtn.addEventListener('click', () => startListening('midi', learnMidiBtn, learnMidiLabel, 'MIDIを押す...'));
   learnVolUpBtn.addEventListener('click', () => startListening('volUp', learnVolUpBtn, learnVolUpLabel, 'キーを押す...'));
   learnVolDownBtn.addEventListener('click', () => startListening('volDown', learnVolDownBtn, learnVolDownLabel, 'キーを押す...'));
+  learnStopKeyBtn.addEventListener('click', () => startListening('stopKey', learnStopKeyBtn, learnStopKeyLabel, 'キーを押す...'));
 
   clearKeyBtn.addEventListener('click', () => {
     if (!tempEdit) return;
@@ -3751,6 +4126,11 @@
   clearVolDownBtn.addEventListener('click', () => {
     if (!tempEdit) return;
     tempEdit.volDownKey = '';
+    clearLearnListeningUI();
+  });
+  clearStopKeyBtn.addEventListener('click', () => {
+    if (!tempEdit) return;
+    tempEdit.stopKey = '';
     clearLearnListeningUI();
   });
 
@@ -3811,6 +4191,7 @@
     pad.midiNote = tempEdit.midiNote;
     pad.volUpKey = tempEdit.volUpKey;
     pad.volDownKey = tempEdit.volDownKey;
+    pad.stopKey = tempEdit.stopKey || '';
     pad.mode = padModeSelect.value;
     pad.volume = parseFloat(padVolRange.value);
     pad.color = tempEdit.color;
@@ -4028,6 +4409,7 @@
         pad.keyCode = ps.keyCode ?? pad.keyCode;
         pad.volUpKey = ps.volUpKey ?? '';
         pad.volDownKey = ps.volDownKey ?? '';
+        pad.stopKey = ps.stopKey ?? '';
         pad.mode = ps.mode || pad.mode;
         pad.color = ps.color || pad.color;
         setPadVolume(state.activeBank, idx, ps.volume ?? 1.0, false, true);
@@ -4080,7 +4462,8 @@
         mode: p.mode,
         keyCode: p.keyCode,
         volUpKey: p.volUpKey,
-        volDownKey: p.volDownKey
+        volDownKey: p.volDownKey,
+        stopKey: p.stopKey || ''
       }))
     };
     state.presets.unshift(snapshot);
@@ -4098,6 +4481,55 @@
   });
 
   // ---- Pad Slot Management (Hide / Remove / Prune / Add) ----
+  function updateStopKeyUI() {
+    if (state.stopKeyCode) {
+      stopKeyHint.textContent = formatKeyCode(state.stopKeyCode);
+    } else {
+      stopKeyHint.textContent = 'Esc / Space';
+    }
+    setStopKeyBtn.classList.toggle('listening', listeningForStopKey);
+    setStopKeyBtn.textContent = listeningForStopKey ? 'キーを押す...' : '停止キー変更';
+  }
+
+  async function addMultipleFilesToBank(bankIdx, files, startPadIdx = null) {
+    const bank = state.banks[bankIdx];
+    if (!bank) return;
+    const audioFiles = Array.from(files || []).filter(f =>
+      (f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|m4a|ogg|aac|flac|webm)$/i.test(f.name)
+    );
+    if (!audioFiles.length) {
+      showToast('音声ファイル（MP3 / WAV / M4Aなど）を選んでください', 'warn');
+      return;
+    }
+
+    // Sort naturally by filename so numbered files stay in order
+    audioFiles.sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
+
+    let assigned = 0;
+    for (let i = 0; i < audioFiles.length; i++) {
+      const file = audioFiles[i];
+      let targetIdx = -1;
+      if (i === 0 && startPadIdx !== null && startPadIdx >= 0 && startPadIdx < bank.pads.length) {
+        targetIdx = startPadIdx;
+      } else {
+        targetIdx = bank.pads.findIndex(p => !p.fileName && !p.builtinSynth);
+        if (targetIdx === -1) {
+          const newPad = createEmptyPad(bank.pads.length);
+          const usedKeys = new Set(bank.pads.map(p => p.keyCode).filter(Boolean));
+          const freeKey = DEFAULT_KEYS.find(k => !usedKeys.has(k));
+          newPad.keyCode = freeKey || '';
+          bank.pads.push(newPad);
+          targetIdx = bank.pads.length - 1;
+        }
+      }
+      const ok = await loadFileIntoPad(bankIdx, targetIdx, file);
+      if (ok) assigned++;
+    }
+    if (assigned > 1) {
+      showToast(`${assigned}個の音源ファイルを一括追加しました`);
+    }
+  }
+
   function updateHideEmptyUI() {
     hideEmptyBtn.classList.toggle('btn-toggle-active', state.hideEmpty);
     hideEmptyBtn.textContent = state.hideEmpty ? '空き枠を表示' : '空き枠を隠す';
@@ -4192,6 +4624,7 @@
     renderBulkColorSwatches();
     updatePresetCount();
     updateHideEmptyUI();
+    updateStopKeyUI();
     updateLockUI();
     renderPads();
     initMIDI();

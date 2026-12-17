@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pon-dashi-pwa-v1';
+const CACHE_NAME = 'pon-dashi-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
