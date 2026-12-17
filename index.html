@@ -1,0 +1,4232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PON-DASHI">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>PON-DASHI — お笑いライブ用オフラインサンプラー</title>
+<style>
+  :root {
+    --bg-base: #0b0e14;
+    --bg-panel: #141923;
+    --bg-elevated: #1c2331;
+    --bg-pad: #171d29;
+    --bg-pad-hover: #1f2738;
+    --border-subtle: #273142;
+    --border-strong: #3a475e;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-cyan: #22d3ee;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --accent-emerald: #10b981;
+    --accent-violet: #a78bfa;
+    --accent-blue: #3b82f6;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  /* Theme Variants */
+  body[data-theme="minimal"] {
+    --bg-base: #101114;
+    --bg-panel: #181a1f;
+    --bg-elevated: #22252c;
+    --bg-pad: #1b1e24;
+    --bg-pad-hover: #242830;
+    --border-subtle: #2d323c;
+    --border-strong: #434a58;
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-cyan: #e5e7eb;
+  }
+
+  body[data-theme="minimal"] .pad::before {
+    background: #9ca3af;
+  }
+
+  body[data-theme="minimal"] .pad.playing {
+    border-color: #f3f4f6;
+    background: #282c34;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
+  }
+
+  body[data-theme="minimal"] .pad-progress-fill {
+    background: #e5e7eb;
+  }
+
+  body[data-theme="minimal"] .range-input,
+  body[data-theme="minimal"] .range-input.boost {
+    background-color: #272b33;
+    background-image: linear-gradient(90deg, #9ca3af 0%, #f3f4f6 100%);
+    background-size: var(--fill-pct, 0%) 100%;
+    background-repeat: no-repeat;
+  }
+
+  body[data-theme="light"] {
+    --bg-base: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-elevated: #f8fafc;
+    --bg-pad: #ffffff;
+    --bg-pad-hover: #f8fafc;
+    --border-subtle: #cbd5e1;
+    --border-strong: #94a3b8;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent-cyan: #0284c7;
+  }
+
+  body[data-theme="light"] .subbar {
+    background: #f8fafc;
+  }
+
+  body[data-theme="light"] .pad.empty {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
+  body[data-theme="light"] .key-badge {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #334155;
+  }
+
+  body[data-theme="light"] .kbd-hint {
+    background: rgba(15, 23, 42, 0.08);
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #334155;
+  }
+
+  body[data-theme="light"] .mode-badge {
+    background: rgba(15, 23, 42, 0.07);
+    color: #334155;
+  }
+
+  body[data-theme="light"] .pad-edit-btn,
+  body[data-theme="light"] .pad-vol-btn,
+  body[data-theme="light"] .master-vol-btn {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #334155;
+  }
+
+  body[data-theme="light"] .pad-edit-btn:hover,
+  body[data-theme="light"] .pad-vol-btn:hover,
+  body[data-theme="light"] .master-vol-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  body[data-theme="light"] .btn:hover {
+    background: #e2e8f0;
+  }
+
+  body[data-theme="light"] .bank-tab.active {
+    background: rgba(2, 132, 199, 0.12);
+    border-color: #0284c7;
+    color: #0369a1;
+  }
+
+  body[data-theme="light"] .helper-banner {
+    background: rgba(2, 132, 199, 0.06);
+    color: #334155;
+  }
+
+  body[data-theme="light"] .helper-banner.locked-banner {
+    background: rgba(16, 185, 129, 0.1);
+    color: #065f46;
+  }
+
+  body[data-theme="light"] .range-input {
+    background-color: #cbd5e1;
+    background-image: linear-gradient(90deg, #10b981 0%, #0284c7 65%, #f59e0b 100%);
+    background-size: var(--fill-pct, 0%) 100%;
+    background-repeat: no-repeat;
+    border-color: #cbd5e1;
+  }
+
+  body[data-theme="light"] .range-input.boost {
+    background-color: #cbd5e1;
+    background-image: linear-gradient(90deg, #10b981 0%, #0284c7 55%, #f59e0b 82%, #f43f5e 100%);
+    background-size: var(--fill-pct, 0%) 100%;
+    background-repeat: no-repeat;
+  }
+
+  body[data-theme="light"] .toast {
+    background: #0f172a;
+    color: #f8fafc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* Header & Transport Bar */
+  .topbar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f43f5e, #f59e0b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .badge-offline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  .transport-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: #252e40;
+    border-color: var(--border-strong);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-panic {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(244, 63, 94, 0.55);
+    color: #fda4af;
+  }
+
+  .btn-panic:hover {
+    background: rgba(244, 63, 94, 0.28);
+    border-color: #f43f5e;
+    color: #fff;
+  }
+
+  .btn-fade {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+  }
+
+  .btn-fade:hover {
+    background: rgba(245, 158, 11, 0.25);
+    border-color: #f59e0b;
+    color: #fff;
+  }
+
+  .btn-lock {
+    background: var(--bg-elevated);
+    border-color: var(--border-subtle);
+  }
+
+  .btn-lock.locked {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10b981;
+    color: #6ee7b7;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+  }
+
+  .btn-primary {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #1d4ed8;
+  }
+
+  .btn-danger {
+    background: rgba(244, 63, 94, 0.18);
+    border-color: rgba(244, 63, 94, 0.5);
+    color: #fda4af;
+  }
+
+  .btn-danger:hover {
+    background: #e11d48;
+    color: #fff;
+  }
+
+  .btn-sm {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .btn-add-set {
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px dashed rgba(34, 211, 238, 0.5);
+    background: rgba(34, 211, 238, 0.08);
+    color: #67e8f9;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-add-set:hover {
+    background: rgba(34, 211, 238, 0.18);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  .kbd-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-secondary);
+  }
+
+  .fade-select {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  /* Master Volume + Colored Range + VU Meter */
+  .master-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+  }
+
+  .master-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+  }
+
+  .master-vol-pct {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    min-width: 34px;
+    text-align: right;
+  }
+
+  .master-vol-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .master-vol-btn:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.18);
+  }
+
+  .theme-select {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .bank-tab.dragging {
+    opacity: 0.42;
+  }
+
+  .bank-tab.drag-insert-left {
+    box-shadow: -3px 0 0 0 var(--accent-cyan);
+  }
+
+  .bank-tab.drag-insert-right {
+    box-shadow: 3px 0 0 0 var(--accent-cyan);
+  }
+
+  .drag-grip {
+    font-size: 11px;
+    letter-spacing: -1px;
+    color: var(--text-muted);
+    cursor: grab;
+    margin-right: 1px;
+  }
+
+  .pad-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .pad-color-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.1s ease, border-color 0.12s ease;
+  }
+
+  .pad-color-dot:hover {
+    transform: scale(1.14);
+    border-color: #fff;
+  }
+
+  body.live-locked .pad-color-dot,
+  body.live-locked .pad-remove-btn,
+  body.live-locked .add-pad-card {
+    display: none !important;
+  }
+
+  .pad-remove-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    background: rgba(244, 63, 94, 0.12);
+    color: #fda4af;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .pad-remove-btn:hover {
+    background: #e11d48;
+    border-color: #f43f5e;
+    color: #fff;
+  }
+
+  .add-pad-card {
+    min-height: 148px;
+    border-radius: var(--radius-md);
+    border: 2px dashed rgba(34, 211, 238, 0.38);
+    background: rgba(34, 211, 238, 0.04);
+    color: var(--accent-cyan);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  }
+
+  .add-pad-card:hover {
+    background: rgba(34, 211, 238, 0.12);
+    border-color: var(--accent-cyan);
+  }
+
+  .add-pad-card:active {
+    transform: scale(0.98);
+  }
+
+  .btn-toggle-active {
+    background: rgba(34, 211, 238, 0.2) !important;
+    border-color: var(--accent-cyan) !important;
+    color: #fff !important;
+  }
+
+  body[data-theme="light"] .btn-toggle-active {
+    color: #0369a1 !important;
+  }
+
+  .pad-vol-slider {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
+    height: 8px;
+    touch-action: none;
+  }
+
+  .pad-vol-slider::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pad-vol-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* 0/25/50/75/100 Quick Volume Step Buttons */
+  .vol-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .vol-step-btn {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    cursor: pointer;
+    line-height: 1;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .vol-step-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-primary);
+  }
+
+  .vol-step-btn.active {
+    background: rgba(34, 211, 238, 0.2);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  body[data-theme="light"] .vol-step-btn.active {
+    color: #0369a1;
+  }
+
+  .pad-vol-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+
+  .pad-vol-steps .vol-step-btn {
+    padding: 3px 0;
+    text-align: center;
+    font-size: 9.5px;
+  }
+
+  /* Clickable Physical Key Badge */
+  .key-badge-btn {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    min-width: 26px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.08s ease;
+  }
+
+  .key-badge-btn:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.22);
+  }
+
+  .key-badge-btn.listening {
+    border-color: var(--accent-amber);
+    background: rgba(245, 158, 11, 0.35);
+    color: #fef3c7;
+    animation: pulseBorder 1s infinite;
+  }
+
+  body[data-theme="light"] .key-badge-btn {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #334155;
+  }
+
+  body.live-locked .key-badge-btn {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* Bulk Multi-Select Bar & Selected Pad */
+  .btn-bulk-toggle.active {
+    background: rgba(34, 211, 238, 0.2);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  body[data-theme="light"] .btn-bulk-toggle.active {
+    color: #0369a1;
+  }
+
+  .bulk-bar {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(34, 211, 238, 0.1);
+    border: 1.5px solid var(--accent-cyan);
+  }
+
+  .bulk-bar.open {
+    display: flex;
+  }
+
+  .bulk-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bulk-count {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+  }
+
+  .pad.bulk-selected {
+    border-color: var(--accent-cyan) !important;
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.45);
+  }
+
+  .pad-select-check {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--border-strong);
+    background: rgba(0, 0, 0, 0.45);
+    color: #0b0e14;
+    font-size: 13px;
+    font-weight: 900;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  body.bulk-mode .pad-select-check {
+    display: inline-flex;
+  }
+
+  .pad.bulk-selected .pad-select-check {
+    background: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+  }
+
+  /* Preset List */
+  .preset-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .preset-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .preset-info {
+    min-width: 0;
+  }
+
+  .preset-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preset-meta {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .preset-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .range-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 96px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: #1e293b;
+    background-image: linear-gradient(90deg, #10b981 0%, #22d3ee 65%, #f59e0b 100%);
+    background-size: var(--fill-pct, 0%) 100%;
+    background-repeat: no-repeat;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .range-input.boost {
+    background-color: #1e293b;
+    background-image: linear-gradient(90deg, #10b981 0%, #22d3ee 55%, #f59e0b 82%, #f43f5e 100%);
+    background-size: var(--fill-pct, 0%) 100%;
+    background-repeat: no-repeat;
+  }
+
+  .range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid var(--accent-cyan);
+    box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+    cursor: pointer;
+  }
+
+  .range-input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid var(--accent-cyan);
+    box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+    cursor: pointer;
+  }
+
+  #vuCanvas {
+    width: 72px;
+    height: 16px;
+    border-radius: 4px;
+    background: #0f141d;
+    border: 1px solid #1f2937;
+    display: block;
+  }
+
+  /* Subbar: Set Files (Banks) & Tools */
+  .subbar {
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(20, 25, 35, 0.72);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .bank-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bank-tab {
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-panel);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .bank-tab:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .bank-tab.active {
+    background: rgba(34, 211, 238, 0.15);
+    border-color: var(--accent-cyan);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.15);
+  }
+
+  .subbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .midi-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+
+  .status-dot.connected {
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+
+  /* Main Pad Grid */
+  .main-container {
+    flex: 1;
+    padding: 16px;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .helper-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(34, 211, 238, 0.07);
+    border: 1px dashed rgba(34, 211, 238, 0.3);
+    font-size: 12.5px;
+    color: #cbd5e1;
+  }
+
+  .helper-banner.locked-banner {
+    background: rgba(16, 185, 129, 0.08);
+    border-style: solid;
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #a7f3d0;
+  }
+
+  .set-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 860px) {
+    .pad-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 580px) {
+    .pad-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .topbar {
+      padding: 10px 12px;
+    }
+    .main-container {
+      padding: 12px;
+    }
+  }
+
+  /* Pad Card */
+  .pad {
+    position: relative;
+    min-height: 148px;
+    border-radius: var(--radius-md);
+    background: var(--bg-pad);
+    border: 2px solid var(--border-subtle);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    overflow: hidden;
+    touch-action: pan-y;
+    transition: transform 0.06s ease, border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+    --pad-accent: #3b82f6;
+  }
+
+  .pad::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--pad-accent);
+    opacity: 0.85;
+  }
+
+  .pad.empty {
+    border-style: dashed;
+    border-color: #263042;
+    background: rgba(23, 29, 41, 0.55);
+  }
+
+  .pad.empty::before {
+    opacity: 0.25;
+  }
+
+  .pad:hover {
+    background: var(--bg-pad-hover);
+    border-color: var(--border-strong);
+  }
+
+  .pad.pressed {
+    transform: scale(0.965);
+  }
+
+  .pad.playing {
+    border-color: var(--pad-accent);
+    background: color-mix(in srgb, var(--pad-accent) 16%, var(--bg-pad));
+    box-shadow: 0 0 22px color-mix(in srgb, var(--pad-accent) 32%, transparent);
+  }
+
+  .pad.drag-over {
+    border-color: var(--accent-cyan);
+    border-style: solid;
+    background: rgba(34, 211, 238, 0.16);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+  }
+
+  .pad-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 2;
+  }
+
+  .pad-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .key-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    min-width: 26px;
+    text-align: center;
+  }
+
+  .midi-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: rgba(167, 139, 250, 0.18);
+    border: 1px solid rgba(167, 139, 250, 0.45);
+    color: #ddd6fe;
+  }
+
+  .vol-key-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: rgba(34, 211, 238, 0.14);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    color: #a5f3fc;
+  }
+
+  .mode-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+  }
+
+  .pad-edit-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(11, 14, 20, 0.55);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .pad-edit-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  body.live-locked .pad-edit-btn,
+  body.live-locked .edit-only {
+    display: none !important;
+  }
+
+  .pad-center {
+    margin: 8px 0 6px;
+    z-index: 2;
+  }
+
+  .pad-name {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .pad.empty .pad-name {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .pad-source {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Pad Bottom Volume Bar & Time */
+  .pad-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 2;
+  }
+
+  .pad-vol-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pad-vol-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(11, 14, 20, 0.65);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .pad-vol-btn:hover {
+    background: rgba(34, 211, 238, 0.2);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  .pad-vol-meter {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .pad-vol-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10b981 0%, #22d3ee 65%, #f59e0b 90%, #f43f5e 100%);
+    transition: width 0.1s ease;
+  }
+
+  .pad-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .pad-progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+
+  .pad-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--pad-accent);
+    transition: width 0.05s linear;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 13, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .close-btn:hover {
+    color: #fff;
+    border-color: var(--border-strong);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .text-input, .select-input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .text-input:focus, .select-input:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  .file-drop-box {
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    text-align: center;
+    background: rgba(11, 14, 20, 0.6);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .file-drop-box:hover, .file-drop-box.drag-over {
+    border-color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.08);
+  }
+
+  .file-current {
+    font-size: 12px;
+    color: var(--accent-cyan);
+    margin-top: 6px;
+    word-break: break-all;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .key-learn-group {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .learn-btn {
+    flex: 1;
+    justify-content: space-between;
+    padding: 7px 9px;
+    font-size: 12.5px;
+  }
+
+  .learn-clear-btn {
+    padding: 7px 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .learn-btn.listening {
+    border-color: var(--accent-amber);
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+    animation: pulseBorder 1s infinite;
+  }
+
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+    50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0); }
+  }
+
+  .color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+
+  .swatch:hover {
+    transform: scale(1.08);
+  }
+
+  .swatch.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+  }
+
+  .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .modal-footer-right {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-left: 4px solid var(--accent-cyan);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast.warn {
+    border-left-color: var(--accent-amber);
+  }
+
+  .toast.error {
+    border-left-color: var(--accent-rose);
+  }
+
+  .hidden-input {
+    display: none;
+  }
+
+  .footer-shortcuts {
+    padding: 10px 16px 18px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">PON-DASHI</div>
+      <div class="brand-sub">
+        <span>お笑いライブ用サンプラー</span>
+        <span class="badge-offline">OFFLINE READY</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="transport-controls">
+    <button type="button" id="fadeAllBtn" class="btn btn-fade" title="再生中の音をフェードアウト (Shift+Space)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline><polyline points="16 17 22 17 22 11"></polyline></svg>
+      <span>フェード</span>
+      <span class="kbd-hint">⇧Space</span>
+    </button>
+
+    <select id="fadeDurationSelect" class="fade-select" aria-label="フェードアウト秒数">
+      <option value="0.8">0.8秒</option>
+      <option value="1.5" selected>1.5秒</option>
+      <option value="3.0">3.0秒</option>
+    </select>
+
+    <button type="button" id="stopAllBtn" class="btn btn-panic" title="全音を即座に停止 (Esc / Space)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+      <span>全停止</span>
+      <span class="kbd-hint">Esc</span>
+    </button>
+
+    <button type="button" id="liveLockBtn" class="btn btn-lock" title="本番中の誤操作を防ぐため編集をロック">
+      <svg id="lockIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+      <span id="liveLockText">編集可</span>
+    </button>
+
+    <button type="button" id="installPwaBtn" class="btn btn-primary btn-sm" style="display:none;" title="Mac/PCにアプリとしてインストール">アプリ化</button>
+    <button type="button" id="helpBtn" class="btn btn-sm" title="使い方・注意点">？ 使い方</button>
+
+    <select id="themeSelect" class="theme-select" aria-label="カラーテーマ切替" title="カラーリングを切り替え">
+      <option value="dark">ダーク</option>
+      <option value="minimal">シンプル(モノクロ)</option>
+      <option value="light">ライト</option>
+    </select>
+
+    <div class="master-strip">
+      <span class="master-label">VOL</span>
+      <button type="button" id="masterVolDown" class="master-vol-btn" title="全体音量を下げる (-5%)" aria-label="全体音量ダウン">−</button>
+      <input type="range" id="masterVolume" class="range-input" min="0" max="1.2" step="0.01" value="0.9" aria-label="マスター音量">
+      <button type="button" id="masterVolUp" class="master-vol-btn" title="全体音量を上げる (+5%)" aria-label="全体音量アップ">＋</button>
+      <span class="master-vol-pct" id="masterVolPct">90%</span>
+      <div class="vol-steps" id="masterVolSteps" aria-label="全体音量クイック切替">
+        <button type="button" class="vol-step-btn" data-vol="0">0</button>
+        <button type="button" class="vol-step-btn" data-vol="0.25">25</button>
+        <button type="button" class="vol-step-btn" data-vol="0.5">50</button>
+        <button type="button" class="vol-step-btn" data-vol="0.75">75</button>
+        <button type="button" class="vol-step-btn" data-vol="1">100</button>
+      </div>
+      <canvas id="vuCanvas" width="144" height="32" aria-label="音量メーター"></canvas>
+    </div>
+  </div>
+</header>
+
+<section class="subbar">
+  <div class="bank-tabs" id="bankTabs" role="tablist" aria-label="ファイル（セット）切替"></div>
+  <div class="subbar-right">
+    <div class="midi-pill" id="midiStatusPill" title="USB MIDIパッドやキーボードの接続状態">
+      <span class="status-dot" id="midiDot"></span>
+      <span id="midiStatusText">MIDI: 未接続</span>
+    </div>
+    <button type="button" id="presetBtn" class="btn btn-sm" title="音量バランスやキー設定のプリセットを保存・切替">
+      <span>プリセット</span>
+      <span class="kbd-hint" id="presetCountBadge">0</span>
+    </button>
+    <button type="button" id="bulkToggleBtn" class="btn btn-sm btn-bulk-toggle edit-only" title="複数のパッドを選んで音量や色を一括変更">
+      <span>複数選択</span>
+    </button>
+    <button type="button" id="batchUploadBtn" class="btn btn-sm edit-only" title="複数のMP3を現在のセットの空きパッドに一括登録">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      <span>MP3一括追加</span>
+    </button>
+    <button type="button" id="importSetFileBtn" class="btn btn-sm edit-only" title="保存済みの個別ファイル（◯◯用.json）をタブとして追加読み込み">
+      <span>セット読込</span>
+    </button>
+    <button type="button" id="exportBtn" class="btn btn-sm edit-only" title="全セットをまとめてバックアップ書き出し">
+      <span>全バックアップ</span>
+    </button>
+    <button type="button" id="importBtn" class="btn btn-sm edit-only" title="全バックアップファイルを復元">
+      <span>全復元</span>
+    </button>
+    <input type="file" id="batchFileInput" class="hidden-input" accept="audio/*" multiple>
+    <input type="file" id="importSetFileInput" class="hidden-input" accept="application/json,.json">
+    <input type="file" id="importFileInput" class="hidden-input" accept="application/json,.json">
+  </div>
+</section>
+
+<main class="main-container">
+  <div class="helper-banner" id="helperBanner">
+    <span id="helperText">上のタブで「◯◯のネタ用」「企画用」などファイル単位で自由に分けられます。各セットは個別に .json ファイルとして保存・読み込み可能です。</span>
+    <div class="set-actions">
+      <button type="button" id="hideEmptyBtn" class="btn btn-sm" title="音源が入っていない空き枠を非表示にしてスッキリ表示">空き枠を隠す</button>
+      <button type="button" id="pruneEmptyBtn" class="btn btn-sm edit-only" title="現在のセットから使ってない空き枠をまとめて削除">空き枠を一括削除</button>
+      <button type="button" id="addPadBtn" class="btn btn-sm edit-only" title="新しいパッド枠を1つ追加">＋ 枠を追加</button>
+      <button type="button" id="keymapPresetBtn" class="btn btn-sm edit-only" title="PCキーボード標準配列とUSBテンキー配列を切り替え">キー配列: 標準⇄テンキー</button>
+      <button type="button" id="exportCurrentSetBtn" class="btn btn-sm edit-only" title="現在開いているセットだけを単体ファイルとして保存">このセットを保存</button>
+      <button type="button" id="renameBankBtn" class="btn btn-sm edit-only">名前変更</button>
+      <button type="button" id="deleteSetBtn" class="btn btn-sm btn-danger edit-only">このセットを削除</button>
+    </div>
+  </div>
+
+  <div class="bulk-bar" id="bulkBar" aria-label="複数パッド一括操作バー">
+    <div class="bulk-group">
+      <span class="bulk-count" id="bulkCountText">0個選択中</span>
+      <button type="button" id="bulkSelectAllBtn" class="btn btn-sm">全選択</button>
+      <button type="button" id="bulkSelectLoadedBtn" class="btn btn-sm">音源あり選択</button>
+      <button type="button" id="bulkClearSelBtn" class="btn btn-sm">解除</button>
+    </div>
+    <div class="bulk-group">
+      <span class="master-label">一括VOL</span>
+      <input type="range" id="bulkVolSlider" class="range-input boost" style="width:110px;" min="0" max="1.5" step="0.01" value="1" aria-label="選択パッドの一括音量">
+      <span class="master-vol-pct" id="bulkVolPct">100%</span>
+      <div class="vol-steps" id="bulkVolSteps">
+        <button type="button" class="vol-step-btn" data-vol="0">0</button>
+        <button type="button" class="vol-step-btn" data-vol="0.25">25</button>
+        <button type="button" class="vol-step-btn" data-vol="0.5">50</button>
+        <button type="button" class="vol-step-btn" data-vol="0.75">75</button>
+        <button type="button" class="vol-step-btn" data-vol="1">100</button>
+      </div>
+      <select id="bulkModeSelect" class="fade-select" aria-label="一括再生モード変更">
+        <option value="">モード一括変更...</option>
+        <option value="retrigger">頭出し</option>
+        <option value="poly">重ね鳴らし</option>
+        <option value="toggle">トグル</option>
+        <option value="loop">ループ</option>
+        <option value="hold">ホールド</option>
+      </select>
+      <div class="color-swatches" id="bulkColorSwatches" style="gap:5px;"></div>
+    </div>
+  </div>
+
+  <div class="pad-grid" id="padGrid" aria-label="サンプラーパッド一覧"></div>
+</main>
+
+<footer class="footer-shortcuts">
+  <span>各パッドのキー: 即発音</span>
+  <span>個別VOLキー: 再生中でもリアルタイム音量調整</span>
+  <span>Esc / Space: 緊急全停止</span>
+  <span>Shift + Space: フェードアウト</span>
+  <span>F1〜F8: ファイル(セット)切替</span>
+</footer>
+
+<!-- Pad Edit Modal -->
+<div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="editModalTitle">パッド設定</h2>
+      <button type="button" class="close-btn" id="closeEditModal" aria-label="閉じる">✕</button>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="padNameInput">ボタン表示名</label>
+      <input type="text" id="padNameInput" class="text-input" placeholder="例: 出囃子A、ピンポン、暗転SE">
+    </div>
+
+    <div class="field">
+      <span class="field-label">音源ファイル (MP3 / WAV / M4A / OGG)</span>
+      <div class="file-drop-box" id="modalFileDrop">
+        <div>クリックしてファイルを選択、またはここにドロップ</div>
+        <div class="file-current" id="modalCurrentFile">未設定</div>
+        <input type="file" id="modalFileInput" class="hidden-input" accept="audio/*">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <span class="field-label">発音キー (キーボード/テンキー)</span>
+        <div class="key-learn-group">
+          <button type="button" id="learnKeyBtn" class="btn learn-btn">
+            <span id="learnKeyLabel">未設定</span>
+            <span class="kbd-hint">変更</span>
+          </button>
+          <button type="button" id="clearKeyBtn" class="btn learn-clear-btn" title="キーを解除">✕</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">物理MIDIボタン</span>
+        <div class="key-learn-group">
+          <button type="button" id="learnMidiBtn" class="btn learn-btn">
+            <span id="learnMidiLabel">未設定</span>
+            <span class="kbd-hint">学習</span>
+          </button>
+          <button type="button" id="clearMidiBtn" class="btn learn-clear-btn" title="MIDIを解除">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <span class="field-label">個別 音量アップキー (VOL+)</span>
+        <div class="key-learn-group">
+          <button type="button" id="learnVolUpBtn" class="btn learn-btn">
+            <span id="learnVolUpLabel">未設定</span>
+            <span class="kbd-hint">設定</span>
+          </button>
+          <button type="button" id="clearVolUpBtn" class="btn learn-clear-btn" title="音量アップキーを解除">✕</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">個別 音量ダウンキー (VOL-)</span>
+        <div class="key-learn-group">
+          <button type="button" id="learnVolDownBtn" class="btn learn-btn">
+            <span id="learnVolDownLabel">未設定</span>
+            <span class="kbd-hint">設定</span>
+          </button>
+          <button type="button" id="clearVolDownBtn" class="btn learn-clear-btn" title="音量ダウンキーを解除">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label" for="padModeSelect">再生モード</label>
+        <select id="padModeSelect" class="select-input">
+          <option value="retrigger">ワンショット（連打で頭出し）</option>
+          <option value="poly">重ね鳴らし（前の音を止めない）</option>
+          <option value="toggle">トグル（再押しで停止・出囃子向き）</option>
+          <option value="loop">ループ（繰り返し・BGM向き）</option>
+          <option value="hold">ホールド（押している間だけ鳴る）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="padVolRange">個別音量: <span id="padVolText" style="color:var(--accent-cyan);">100%</span></label>
+        <input type="range" id="padVolRange" class="range-input boost" style="width:100%; margin-top:10px;" min="0" max="1.5" step="0.05" value="1">
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">パッドカラー</span>
+      <div class="color-swatches" id="colorSwatches"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" id="clearPadBtn" class="btn btn-danger btn-sm">音源をクリア</button>
+      <div class="modal-footer-right">
+        <button type="button" id="testPadBtn" class="btn btn-sm">試聴</button>
+        <button type="button" id="savePadBtn" class="btn btn-primary btn-sm">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Set Create / Rename Modal -->
+<div class="modal-backdrop" id="bankModal" role="dialog" aria-modal="true" aria-labelledby="bankModalTitle">
+  <div class="modal" style="max-width: 390px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="bankModalTitle">セット名を変更</h2>
+      <button type="button" class="close-btn" id="closeBankModal" aria-label="閉じる">✕</button>
+    </div>
+    <div class="field">
+      <label class="field-label" for="bankNameInput">ファイル（セット）名</label>
+      <input type="text" id="bankNameInput" class="text-input" placeholder="例: 2組目のネタ用、大喜利企画用">
+    </div>
+    <div class="modal-footer" style="justify-content: flex-end;">
+      <button type="button" id="cancelBankBtn" class="btn btn-sm">キャンセル</button>
+      <button type="button" id="saveBankBtn" class="btn btn-primary btn-sm">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Set Confirmation Modal -->
+<div class="modal-backdrop" id="deleteSetModal" role="dialog" aria-modal="true" aria-labelledby="deleteSetModalTitle">
+  <div class="modal" style="max-width: 390px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="deleteSetModalTitle">このセットを削除しますか？</h2>
+      <button type="button" class="close-btn" id="closeDeleteSetModal" aria-label="閉じる">✕</button>
+    </div>
+    <p id="deleteSetMessage" style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;"></p>
+    <div class="modal-footer" style="justify-content: flex-end;">
+      <button type="button" id="cancelDeleteSetBtn" class="btn btn-sm">キャンセル</button>
+      <button type="button" id="confirmDeleteSetBtn" class="btn btn-danger btn-sm">削除する</button>
+    </div>
+  </div>
+</div>
+
+<!-- Presets Modal -->
+<div class="modal-backdrop" id="presetModal" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+  <div class="modal" style="max-width: 460px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="presetModalTitle">設定プリセット</h2>
+      <button type="button" class="close-btn" id="closePresetModal" aria-label="閉じる">✕</button>
+    </div>
+    <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5;">
+      現在のセットの音量バランス・物理キー配置・再生モード・カラー・全体音量・テーマをプリセットとして保存し、いつでもワンクリックで呼び出せます（音源ファイルは保持されます）。
+    </p>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="presetNameInput" class="text-input" placeholder="プリセット名（例: 本番バランス、BGM小さめ）">
+      <button type="button" id="savePresetBtn" class="btn btn-primary btn-sm">現在を保存</button>
+    </div>
+    <div class="preset-list" id="presetList"></div>
+    <div class="modal-footer" style="justify-content: flex-end;">
+      <button type="button" id="closePresetModalFooter" class="btn btn-sm">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help & Disclaimer Modal -->
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+  <div class="modal" style="max-width: 500px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="helpModalTitle">PON-DASHI の使い方・注意点</h2>
+      <button type="button" class="close-btn" id="closeHelpModal" aria-label="閉じる">✕</button>
+    </div>
+    <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.65; display: flex; flex-direction: column; gap: 10px;">
+      <div>
+        <strong style="color: var(--text-primary);">1. 音源の登録</strong><br>
+        MP3 / WAV / M4A ファイルを各パッドにドラッグ＆ドロップするか、「MP3一括追加」で登録します。登録した音源はこのブラウザ内にオフライン保存されます。
+      </div>
+      <div>
+        <strong style="color: var(--text-primary);">2. 物理キー・音量・セット管理</strong><br>
+        パッド左上のキー表示をクリックして好きな物理キーを即割り当てできます。上部の「＋ 新しいセット」で「◯◯のネタ用」「企画用」などファイル単位で分けられ、タブのドラッグで順番変更も可能です。
+      </div>
+      <div>
+        <strong style="color: var(--text-primary);">3. 本番前の確認</strong><br>
+        本番中は右上の「編集可」を「本番ロック中」に切り替えると誤操作を防げます。ブラウザのデータ削除で音源が消えることがあるため、大事なライブ前は「全バックアップ」または「このセットを保存」で控えを残してください。
+      </div>
+      <div style="padding: 9px 11px; border-radius: 8px; background: var(--bg-base); border: 1px solid var(--border-subtle); font-size: 12px;">
+        <strong style="color: var(--text-primary);">音源の権利について</strong><br>
+        本アプリはローカル音源の再生ツールです。登録する楽曲・効果音の著作権およびライブ会場での利用許諾（JASRAC手続き等）は、利用者ご自身の責任にてご確認ください。
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content: flex-end;">
+      <button type="button" id="closeHelpModalFooter" class="btn btn-primary btn-sm">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---- Constants ----
+  const DB_NAME = 'pon_dashi_sampler_v1';
+  const DB_VERSION = 1;
+  const DEFAULT_KEYS = [
+    'Digit1', 'Digit2', 'Digit3', 'Digit4',
+    'KeyQ', 'KeyW', 'KeyE', 'KeyR',
+    'KeyA', 'KeyS', 'KeyD', 'KeyF',
+    'KeyZ', 'KeyX', 'KeyC', 'KeyV'
+  ];
+  const NUMPAD_KEYS = [
+    'Numpad7', 'Numpad8', 'Numpad9', 'NumpadDivide',
+    'Numpad4', 'Numpad5', 'Numpad6', 'NumpadMultiply',
+    'Numpad1', 'Numpad2', 'Numpad3', 'NumpadSubtract',
+    'Numpad0', 'NumpadDecimal', 'NumpadAdd', 'NumpadEnter'
+  ];
+  const PALETTE = [
+    '#f43f5e', // Rose
+    '#f59e0b', // Amber
+    '#10b981', // Emerald
+    '#22d3ee', // Cyan
+    '#3b82f6', // Blue
+    '#a78bfa', // Violet
+    '#ec4899', // Pink
+    '#64748b'  // Slate
+  ];
+  const MODE_LABELS = {
+    retrigger: '頭出し',
+    poly: '重ね',
+    toggle: 'トグル',
+    loop: 'ループ',
+    hold: 'ホールド'
+  };
+
+  // ---- State ----
+  let state = {
+    activeBank: 0,
+    liveLocked: false,
+    masterVolume: 0.9,
+    fadeDuration: 1.5,
+    theme: 'dark',
+    hideEmpty: false,
+    presets: [],
+    banks: []
+  };
+
+  // Audio Engine State
+  let audioCtx = null;
+  let masterGain = null;
+  let analyser = null;
+  const decodedBuffers = new Map(); // padKey ("setId-index") -> AudioBuffer
+  const rawAudioStore = new Map();  // padKey -> { buffer: ArrayBuffer, fileName: string, mime: string }
+  const activeVoices = new Map();   // padKey -> Array<{ source, gain, startedAt, duration, loop }>
+  const heldKeyPads = new Set();    // track currently pressed hold pads
+
+  // Editing & Learning State
+  let editingPadIdx = null;
+  let pendingFileData = null; // { arrayBuffer, fileName, mime, audioBuffer }
+  let listeningFor = null;    // 'key' | 'midi' | 'volUp' | 'volDown' | null
+  let tempEdit = null;
+  let bankModalMode = 'rename'; // 'rename' | 'create'
+  let inlineKeyPadIdx = null;   // direct physical key assignment on pad card
+  let bulkMode = false;
+  const selectedPadIndices = new Set();
+  let midiAccess = null;
+  let dbInstance = null;
+
+  // ---- DOM Refs ----
+  const padGrid = document.getElementById('padGrid');
+  const bankTabs = document.getElementById('bankTabs');
+  const fadeAllBtn = document.getElementById('fadeAllBtn');
+  const fadeDurationSelect = document.getElementById('fadeDurationSelect');
+  const stopAllBtn = document.getElementById('stopAllBtn');
+  const liveLockBtn = document.getElementById('liveLockBtn');
+  const liveLockText = document.getElementById('liveLockText');
+  const lockIcon = document.getElementById('lockIcon');
+  const themeSelect = document.getElementById('themeSelect');
+  const masterVolDown = document.getElementById('masterVolDown');
+  const masterVolUp = document.getElementById('masterVolUp');
+  const masterVolumeEl = document.getElementById('masterVolume');
+  const masterVolPct = document.getElementById('masterVolPct');
+  const masterVolSteps = document.getElementById('masterVolSteps');
+  const presetBtn = document.getElementById('presetBtn');
+  const presetCountBadge = document.getElementById('presetCountBadge');
+  const bulkToggleBtn = document.getElementById('bulkToggleBtn');
+  const hideEmptyBtn = document.getElementById('hideEmptyBtn');
+  const pruneEmptyBtn = document.getElementById('pruneEmptyBtn');
+  const addPadBtn = document.getElementById('addPadBtn');
+  const keymapPresetBtn = document.getElementById('keymapPresetBtn');
+  const bulkBar = document.getElementById('bulkBar');
+  const bulkCountText = document.getElementById('bulkCountText');
+  const bulkSelectAllBtn = document.getElementById('bulkSelectAllBtn');
+  const bulkSelectLoadedBtn = document.getElementById('bulkSelectLoadedBtn');
+  const bulkClearSelBtn = document.getElementById('bulkClearSelBtn');
+  const bulkVolSlider = document.getElementById('bulkVolSlider');
+  const bulkVolPct = document.getElementById('bulkVolPct');
+  const bulkVolSteps = document.getElementById('bulkVolSteps');
+  const bulkModeSelect = document.getElementById('bulkModeSelect');
+  const bulkColorSwatches = document.getElementById('bulkColorSwatches');
+  const presetModal = document.getElementById('presetModal');
+  const closePresetModal = document.getElementById('closePresetModal');
+  const closePresetModalFooter = document.getElementById('closePresetModalFooter');
+  const presetNameInput = document.getElementById('presetNameInput');
+  const savePresetBtn = document.getElementById('savePresetBtn');
+  const presetList = document.getElementById('presetList');
+  const helpBtn = document.getElementById('helpBtn');
+  const helpModal = document.getElementById('helpModal');
+  const closeHelpModal = document.getElementById('closeHelpModal');
+  const closeHelpModalFooter = document.getElementById('closeHelpModalFooter');
+  let draggedBankIdx = null;
+  const vuCanvas = document.getElementById('vuCanvas');
+  const vuCtx = vuCanvas.getContext('2d');
+  const helperBanner = document.getElementById('helperBanner');
+  const helperText = document.getElementById('helperText');
+  const midiDot = document.getElementById('midiDot');
+  const midiStatusText = document.getElementById('midiStatusText');
+  const batchUploadBtn = document.getElementById('batchUploadBtn');
+  const batchFileInput = document.getElementById('batchFileInput');
+  const importSetFileBtn = document.getElementById('importSetFileBtn');
+  const importSetFileInput = document.getElementById('importSetFileInput');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const importFileInput = document.getElementById('importFileInput');
+  const exportCurrentSetBtn = document.getElementById('exportCurrentSetBtn');
+  const renameBankBtn = document.getElementById('renameBankBtn');
+  const deleteSetBtn = document.getElementById('deleteSetBtn');
+
+  // Edit Modal Refs
+  const editModal = document.getElementById('editModal');
+  const editModalTitle = document.getElementById('editModalTitle');
+  const closeEditModal = document.getElementById('closeEditModal');
+  const padNameInput = document.getElementById('padNameInput');
+  const modalFileDrop = document.getElementById('modalFileDrop');
+  const modalFileInput = document.getElementById('modalFileInput');
+  const modalCurrentFile = document.getElementById('modalCurrentFile');
+  const learnKeyBtn = document.getElementById('learnKeyBtn');
+  const learnKeyLabel = document.getElementById('learnKeyLabel');
+  const clearKeyBtn = document.getElementById('clearKeyBtn');
+  const learnMidiBtn = document.getElementById('learnMidiBtn');
+  const learnMidiLabel = document.getElementById('learnMidiLabel');
+  const clearMidiBtn = document.getElementById('clearMidiBtn');
+  const learnVolUpBtn = document.getElementById('learnVolUpBtn');
+  const learnVolUpLabel = document.getElementById('learnVolUpLabel');
+  const clearVolUpBtn = document.getElementById('clearVolUpBtn');
+  const learnVolDownBtn = document.getElementById('learnVolDownBtn');
+  const learnVolDownLabel = document.getElementById('learnVolDownLabel');
+  const clearVolDownBtn = document.getElementById('clearVolDownBtn');
+  const padModeSelect = document.getElementById('padModeSelect');
+  const padVolRange = document.getElementById('padVolRange');
+  const padVolText = document.getElementById('padVolText');
+  const colorSwatches = document.getElementById('colorSwatches');
+  const clearPadBtn = document.getElementById('clearPadBtn');
+  const testPadBtn = document.getElementById('testPadBtn');
+  const savePadBtn = document.getElementById('savePadBtn');
+
+  // Bank Create/Rename Modal Refs
+  const bankModal = document.getElementById('bankModal');
+  const bankModalTitle = document.getElementById('bankModalTitle');
+  const closeBankModal = document.getElementById('closeBankModal');
+  const bankNameInput = document.getElementById('bankNameInput');
+  const cancelBankBtn = document.getElementById('cancelBankBtn');
+  const saveBankBtn = document.getElementById('saveBankBtn');
+
+  // Delete Set Modal Refs
+  const deleteSetModal = document.getElementById('deleteSetModal');
+  const closeDeleteSetModal = document.getElementById('closeDeleteSetModal');
+  const deleteSetMessage = document.getElementById('deleteSetMessage');
+  const cancelDeleteSetBtn = document.getElementById('cancelDeleteSetBtn');
+  const confirmDeleteSetBtn = document.getElementById('confirmDeleteSetBtn');
+
+  const toastContainer = document.getElementById('toastContainer');
+
+  // ---- Utilities ----
+  function generateSetId() {
+    return 'set_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function generatePadId() {
+    return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function padKey(bankIdx, padIdx) {
+    const bank = state.banks[bankIdx];
+    if (!bank) return `${bankIdx}-${padIdx}`;
+    const pad = bank.pads[padIdx];
+    const prefix = bank.id || String(bankIdx);
+    const suffix = pad && pad.id ? pad.id : String(padIdx);
+    return `${prefix}-${suffix}`;
+  }
+
+  function formatKeyCode(code) {
+    if (!code) return '未設定';
+    if (code.startsWith('Digit')) return code.slice(5);
+    if (code.startsWith('Key')) return code.slice(3);
+    if (code.startsWith('Numpad')) return 'Num' + code.slice(6);
+    if (code === 'ArrowUp') return '↑';
+    if (code === 'ArrowDown') return '↓';
+    if (code === 'ArrowLeft') return '←';
+    if (code === 'ArrowRight') return '→';
+    if (code === 'Equal') return '+';
+    if (code === 'Minus') return '-';
+    if (code === 'BracketLeft') return '[';
+    if (code === 'BracketRight') return ']';
+    if (code === 'Space') return 'Space';
+    return code;
+  }
+
+  function formatMidiNote(note) {
+    if (note === null || note === undefined) return '未設定';
+    const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const octave = Math.floor(note / 12) - 1;
+    return `${names[note % 12]}${octave} (#${note})`;
+  }
+
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateRangeFill(inputEl) {
+    const min = parseFloat(inputEl.min) || 0;
+    const max = parseFloat(inputEl.max) || 1;
+    const val = parseFloat(inputEl.value) || 0;
+    const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    inputEl.style.setProperty('--fill-pct', `${pct.toFixed(1)}%`);
+  }
+
+  function showToast(message, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = message;
+    toastContainer.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => el.remove(), 240);
+    }, 2400);
+  }
+
+  function createEmptyPad(idx, id = null) {
+    return {
+      id: id || generatePadId(),
+      name: '',
+      fileName: '',
+      builtinSynth: null,
+      keyCode: DEFAULT_KEYS[idx] || '',
+      midiNote: null,
+      volUpKey: '',
+      volDownKey: '',
+      mode: 'retrigger',
+      volume: 1.0,
+      color: PALETTE[idx % 6],
+      duration: 0
+    };
+  }
+
+  function createEmptySet(name, id = null) {
+    const pads = [];
+    for (let i = 0; i < 16; i++) {
+      pads.push(createEmptyPad(i));
+    }
+    return {
+      id: id || generateSetId(),
+      name,
+      pads
+    };
+  }
+
+  function initDefaultBanks() {
+    state.banks = [
+      createEmptySet('1組目のネタ用', 'set_default_1'),
+      createEmptySet('企画用', 'set_default_2'),
+      createEmptySet('OP・ED用', 'set_default_3')
+    ];
+    // Pre-populate first set with 4 handy built-in comedy SE demos
+    const demos = [
+      { idx: 0, name: 'ピンポン！(正解)', builtinSynth: 'chime', color: '#10b981', mode: 'retrigger', volUpKey: 'ArrowUp', volDownKey: 'ArrowDown' },
+      { idx: 1, name: 'ブブー！(不正解)', builtinSynth: 'buzzer', color: '#f43f5e', mode: 'retrigger' },
+      { idx: 2, name: 'ドドン！(ツッコミ)', builtinSynth: 'taiko', color: '#f59e0b', mode: 'poly' },
+      { idx: 3, name: 'チーン (オチ)', builtinSynth: 'bell', color: '#a78bfa', mode: 'retrigger' }
+    ];
+    demos.forEach(d => {
+      const p = state.banks[0].pads[d.idx];
+      p.name = d.name;
+      p.fileName = '内蔵デモSE (MP3で上書き可)';
+      p.builtinSynth = d.builtinSynth;
+      p.color = d.color;
+      p.mode = d.mode;
+      if (d.volUpKey) p.volUpKey = d.volUpKey;
+      if (d.volDownKey) p.volDownKey = d.volDownKey;
+    });
+  }
+
+  // ---- Audio Engine ----
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = state.masterVolume;
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      buildBuiltinSynthBuffers();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function buildBuiltinSynthBuffers() {
+    if (!audioCtx) return;
+    const sr = audioCtx.sampleRate;
+
+    // 1. Chime (Pin-Pon)
+    const chimeLen = Math.floor(sr * 0.9);
+    const chimeBuf = audioCtx.createBuffer(1, chimeLen, sr);
+    const chData = chimeBuf.getChannelData(0);
+    for (let i = 0; i < chimeLen; i++) {
+      const t = i / sr;
+      let val = 0;
+      if (t < 0.32) {
+        const env = Math.exp(-t * 8);
+        val = (Math.sin(2 * Math.PI * 880 * t) + 0.35 * Math.sin(2 * Math.PI * 1760 * t)) * env;
+      } else {
+        const t2 = t - 0.32;
+        const env = Math.exp(-t2 * 5.5);
+        val = (Math.sin(2 * Math.PI * 698.46 * t2) + 0.35 * Math.sin(2 * Math.PI * 1396.9 * t2)) * env;
+      }
+      chData[i] = val * 0.55;
+    }
+    decodedBuffers.set('synth:chime', chimeBuf);
+
+    // 2. Buzzer (Bu-Buu)
+    const buzLen = Math.floor(sr * 0.65);
+    const buzBuf = audioCtx.createBuffer(1, buzLen, sr);
+    const bzData = buzBuf.getChannelData(0);
+    for (let i = 0; i < buzLen; i++) {
+      const t = i / sr;
+      const gate = (t < 0.16) || (t > 0.22 && t < 0.6);
+      if (gate) {
+        const saw1 = 2 * ((130 * t) % 1) - 1;
+        const saw2 = 2 * ((135 * t) % 1) - 1;
+        const env = t > 0.5 ? (0.6 - t) / 0.1 : 1;
+        bzData[i] = (saw1 + saw2) * 0.22 * Math.max(0, env);
+      }
+    }
+    decodedBuffers.set('synth:buzzer', buzBuf);
+
+    // 3. Taiko (Dodon)
+    const taiLen = Math.floor(sr * 0.85);
+    const taiBuf = audioCtx.createBuffer(1, taiLen, sr);
+    const taData = taiBuf.getChannelData(0);
+    for (let i = 0; i < taiLen; i++) {
+      const t = i / sr;
+      let v = 0;
+      if (t < 0.25) {
+        const freq = 135 * Math.exp(-t * 9) + 52;
+        v += Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 10) * 0.8;
+      }
+      if (t >= 0.18) {
+        const t2 = t - 0.18;
+        const freq2 = 160 * Math.exp(-t2 * 6) + 58;
+        v += Math.sin(2 * Math.PI * freq2 * t2) * Math.exp(-t2 * 5.2) * 0.9;
+      }
+      taData[i] = Math.max(-1, Math.min(1, v * 0.8));
+    }
+    decodedBuffers.set('synth:taiko', taiBuf);
+
+    // 4. Bell (Chiin)
+    const bellLen = Math.floor(sr * 1.8);
+    const bellBuf = audioCtx.createBuffer(1, bellLen, sr);
+    const beData = bellBuf.getChannelData(0);
+    for (let i = 0; i < bellLen; i++) {
+      const t = i / sr;
+      const env = Math.exp(-t * 2.2);
+      const s = Math.sin(2 * Math.PI * 1046.5 * t) * 0.6
+              + Math.sin(2 * Math.PI * 2093 * t) * 0.25 * Math.exp(-t * 4)
+              + Math.sin(2 * Math.PI * 3136 * t) * 0.15 * Math.exp(-t * 6);
+      beData[i] = s * env * 0.65;
+    }
+    decodedBuffers.set('synth:bell', bellBuf);
+
+    state.banks.forEach(bank => {
+      bank.pads.forEach(p => {
+        if (p.builtinSynth) {
+          const b = decodedBuffers.get('synth:' + p.builtinSynth);
+          if (b) p.duration = b.duration;
+        }
+      });
+    });
+  }
+
+  async function getPadAudioBuffer(bankIdx, padIdx) {
+    const pad = state.banks[bankIdx].pads[padIdx];
+    const key = padKey(bankIdx, padIdx);
+    const ctx = ensureAudioContext();
+    if (ctx && ctx.state === 'suspended') {
+      try { await ctx.resume(); } catch (_) {}
+    }
+
+    if (decodedBuffers.has(key)) {
+      return decodedBuffers.get(key);
+    }
+    if (rawAudioStore.has(key)) {
+      const raw = rawAudioStore.get(key);
+      const copy = raw.buffer.slice(0);
+      const buf = await audioCtx.decodeAudioData(copy);
+      decodedBuffers.set(key, buf);
+      pad.duration = buf.duration;
+      return buf;
+    }
+    if (pad.builtinSynth) {
+      return decodedBuffers.get('synth:' + pad.builtinSynth) || null;
+    }
+    return null;
+  }
+
+  function applyTheme(theme) {
+    const valid = ['dark', 'minimal', 'light'].includes(theme) ? theme : 'dark';
+    state.theme = valid;
+    document.body.dataset.theme = valid;
+    themeSelect.value = valid;
+  }
+
+  function updateStepButtonsActive(container, volValue) {
+    if (!container) return;
+    container.querySelectorAll('.vol-step-btn').forEach(btn => {
+      const target = parseFloat(btn.dataset.vol);
+      btn.classList.toggle('active', Math.abs(volValue - target) < 0.015);
+    });
+  }
+
+  function setMasterVolume(nextVol, persist = true) {
+    const clamped = Math.max(0, Math.min(1.2, Math.round(nextVol * 100) / 100));
+    state.masterVolume = clamped;
+    masterVolumeEl.value = String(clamped);
+    updateRangeFill(masterVolumeEl);
+    masterVolPct.textContent = `${Math.round(clamped * 100)}%`;
+    updateStepButtonsActive(masterVolSteps, clamped);
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(clamped, audioCtx.currentTime, 0.01);
+    }
+    if (persist) saveMetaToDB();
+  }
+
+  function setPadVolume(bankIdx, padIdx, nextVol, persist = true, silentToast = true) {
+    const bank = state.banks[bankIdx];
+    if (!bank) return;
+    const pad = bank.pads[padIdx];
+    if (!pad) return;
+
+    const clamped = Math.max(0, Math.min(1.5, Math.round(nextVol * 100) / 100));
+    pad.volume = clamped;
+
+    const key = padKey(bankIdx, padIdx);
+    const voices = activeVoices.get(key);
+    if (voices && voices.length && audioCtx) {
+      voices.forEach(v => {
+        try {
+          v.gain.gain.setTargetAtTime(clamped, audioCtx.currentTime, 0.015);
+        } catch (_) {}
+      });
+    }
+
+    if (bankIdx === state.activeBank) {
+      const card = padGrid.querySelector(`.pad[data-idx="${padIdx}"]`);
+      if (card) {
+        const pctText = card.querySelector('.pad-vol-pct');
+        const slider = card.querySelector('.pad-vol-slider');
+        const stepsWrap = card.querySelector('.pad-vol-steps');
+        if (pctText) pctText.textContent = `VOL ${Math.round(clamped * 100)}%`;
+        if (slider) {
+          slider.value = String(clamped);
+          updateRangeFill(slider);
+        }
+        updateStepButtonsActive(stepsWrap, clamped);
+      }
+    }
+
+    if (persist) saveMetaToDB();
+    if (!silentToast) {
+      const label = pad.name || `パッド ${padIdx + 1}`;
+      showToast(`${label}: 音量 ${Math.round(clamped * 100)}%`);
+    }
+  }
+
+  function adjustPadVolume(bankIdx, padIdx, delta, silentToast = false) {
+    const bank = state.banks[bankIdx];
+    if (!bank || !bank.pads[padIdx]) return;
+    const nextVol = Math.round((bank.pads[padIdx].volume + delta) * 20) / 20;
+    setPadVolume(bankIdx, padIdx, nextVol, true, silentToast);
+  }
+
+  function stopPadVoices(key, fadeSec = 0.02) {
+    const list = activeVoices.get(key);
+    if (!list || !list.length) return;
+    const now = audioCtx ? audioCtx.currentTime : 0;
+    list.forEach(v => {
+      try {
+        v.gain.gain.cancelScheduledValues(now);
+        v.gain.gain.setValueAtTime(Math.max(v.gain.gain.value, 0.0001), now);
+        if (fadeSec > 0.02) {
+          v.gain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+          v.source.stop(now + fadeSec + 0.02);
+        } else {
+          v.gain.gain.linearRampToValueAtTime(0, now + 0.015);
+          v.source.stop(now + 0.02);
+        }
+      } catch (_) {}
+    });
+    activeVoices.delete(key);
+    updatePadPlayingClass(key, false);
+  }
+
+  function stopAllSounds(fadeSec = 0) {
+    const keys = Array.from(activeVoices.keys());
+    if (!keys.length) return;
+    keys.forEach(k => stopPadVoices(k, fadeSec));
+    if (fadeSec > 0) {
+      showToast(`${fadeSec}秒かけてフェードアウト停止しました`);
+    } else {
+      showToast('全音を緊急停止しました', 'warn');
+    }
+  }
+
+  async function triggerPad(bankIdx, padIdx, fromHold = false) {
+    const bank = state.banks[bankIdx];
+    if (!bank) return;
+    const pad = bank.pads[padIdx];
+    const key = padKey(bankIdx, padIdx);
+
+    if (!pad.fileName && !pad.builtinSynth) {
+      if (!state.liveLocked && !fromHold) {
+        openEditModal(padIdx);
+      }
+      return;
+    }
+
+    const buf = await getPadAudioBuffer(bankIdx, padIdx);
+    if (!buf) {
+      showToast('音源の読み込みに失敗しました', 'error');
+      return;
+    }
+
+    const existing = activeVoices.get(key);
+    if ((pad.mode === 'toggle' || pad.mode === 'loop') && existing && existing.length > 0) {
+      stopPadVoices(key, 0.03);
+      return;
+    }
+
+    if (pad.mode === 'retrigger' || pad.mode === 'hold') {
+      stopPadVoices(key, 0.015);
+    }
+
+    const source = audioCtx.createBufferSource();
+    source.buffer = buf;
+    source.loop = (pad.mode === 'loop');
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(pad.volume, audioCtx.currentTime);
+
+    source.connect(gain);
+    gain.connect(masterGain);
+
+    const voiceObj = {
+      source,
+      gain,
+      startedAt: audioCtx.currentTime,
+      duration: buf.duration,
+      loop: source.loop
+    };
+
+    if (!activeVoices.has(key)) activeVoices.set(key, []);
+    activeVoices.get(key).push(voiceObj);
+
+    source.onended = () => {
+      const arr = activeVoices.get(key);
+      if (arr) {
+        const idx = arr.indexOf(voiceObj);
+        if (idx !== -1) arr.splice(idx, 1);
+        if (arr.length === 0) {
+          activeVoices.delete(key);
+          updatePadPlayingClass(key, false);
+        }
+      }
+    };
+
+    source.start(0);
+    updatePadPlayingClass(key, true);
+    flashPadPressed(bankIdx, padIdx);
+  }
+
+  function releaseHoldPad(bankIdx, padIdx) {
+    const bank = state.banks[bankIdx];
+    const pad = bank && bank.pads[padIdx];
+    if (pad && pad.mode === 'hold') {
+      stopPadVoices(padKey(bankIdx, padIdx), 0.04);
+    }
+  }
+
+  function flashPadPressed(bankIdx, padIdx) {
+    if (bankIdx !== state.activeBank) return;
+    const el = padGrid.querySelector(`.pad[data-idx="${padIdx}"]`);
+    if (!el) return;
+    el.classList.add('pressed');
+    setTimeout(() => el.classList.remove('pressed'), 110);
+  }
+
+  function resolvePadKeyInActiveSet(key) {
+    const activeSet = state.banks[state.activeBank];
+    if (!activeSet) return -1;
+    const prefix = `${activeSet.id}-`;
+    if (!key.startsWith(prefix)) return -1;
+    const suffix = key.slice(prefix.length);
+    return activeSet.pads.findIndex((p, idx) => (p.id ? p.id === suffix : String(idx) === suffix));
+  }
+
+  function updatePadPlayingClass(key, isPlaying) {
+    const padIdx = resolvePadKeyInActiveSet(key);
+    if (padIdx === -1) return;
+    const activeSet = state.banks[state.activeBank];
+    const el = padGrid.querySelector(`.pad[data-idx="${padIdx}"]`);
+    if (!el) return;
+    el.classList.toggle('playing', isPlaying);
+    if (!isPlaying) {
+      const bar = el.querySelector('.pad-progress-fill');
+      if (bar) bar.style.width = '0%';
+      const timeEl = el.querySelector('.pad-time');
+      const pad = activeSet.pads[padIdx];
+      if (timeEl && pad) {
+        timeEl.textContent = pad.duration ? formatTime(pad.duration) : '--:--';
+      }
+    }
+  }
+
+  // ---- Animation Loop (VU Meter & Pad Progress) ----
+  function animateLoop() {
+    if (audioCtx) {
+      const now = audioCtx.currentTime;
+      const activeSet = state.banks[state.activeBank];
+      activeVoices.forEach((voices, key) => {
+        const padIdx = resolvePadKeyInActiveSet(key);
+        if (padIdx === -1 || !voices.length) return;
+        const v = voices[voices.length - 1];
+        const el = padGrid.querySelector(`.pad[data-idx="${padIdx}"]`);
+        if (!el) return;
+        const elapsed = Math.max(0, now - v.startedAt);
+        const pos = v.loop ? (elapsed % v.duration) : Math.min(elapsed, v.duration);
+        const pct = v.duration > 0 ? (pos / v.duration) * 100 : 0;
+        const bar = el.querySelector('.pad-progress-fill');
+        if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+        const timeEl = el.querySelector('.pad-time');
+        if (timeEl) {
+          const remain = Math.max(0, v.duration - pos);
+          timeEl.textContent = `-${formatTime(remain)}`;
+        }
+      });
+    }
+
+    // VU Meter
+    vuCtx.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+    let level = 0;
+    if (analyser && activeVoices.size > 0) {
+      const data = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) {
+        const norm = (data[i] - 128) / 128;
+        sum += norm * norm;
+      }
+      level = Math.min(1, Math.sqrt(sum / data.length) * 2.6);
+    }
+    const bars = 12;
+    const gap = 3;
+    const barW = (vuCanvas.width - gap * (bars + 1)) / bars;
+    for (let i = 0; i < bars; i++) {
+      const thresh = (i + 1) / bars;
+      const active = level >= thresh - 0.06;
+      let col = '#1e293b';
+      if (active) {
+        if (i >= 10) col = '#f43f5e';
+        else if (i >= 7) col = '#f59e0b';
+        else col = '#10b981';
+      }
+      vuCtx.fillStyle = col;
+      vuCtx.fillRect(gap + i * (barW + gap), 4, barW, vuCanvas.height - 8);
+    }
+
+    requestAnimationFrame(animateLoop);
+  }
+
+  // ---- IndexedDB Offline Persistence ----
+  function openDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+          if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio');
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function saveMetaToDB() {
+    if (!dbInstance) return;
+    try {
+      const tx = dbInstance.transaction('meta', 'readwrite');
+      tx.objectStore('meta').put({
+        activeBank: state.activeBank,
+        masterVolume: state.masterVolume,
+        fadeDuration: state.fadeDuration,
+        theme: state.theme,
+        hideEmpty: state.hideEmpty,
+        presets: state.presets,
+        banks: state.banks
+      }, 'state');
+    } catch (_) {}
+  }
+
+  async function saveAudioToDB(key, rawObj) {
+    if (!dbInstance) return;
+    try {
+      const tx = dbInstance.transaction('audio', 'readwrite');
+      if (rawObj) {
+        tx.objectStore('audio').put(rawObj, key);
+      } else {
+        tx.objectStore('audio').delete(key);
+      }
+    } catch (_) {}
+  }
+
+  async function loadFromDB() {
+    const db = await openDB();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(['meta', 'audio'], 'readonly');
+        const metaReq = tx.objectStore('meta').get('state');
+        const audioStore = tx.objectStore('audio');
+        const audioCursor = audioStore.openCursor();
+        let hasMeta = false;
+        const tempAudio = new Map();
+
+        metaReq.onsuccess = () => {
+          if (metaReq.result && Array.isArray(metaReq.result.banks) && metaReq.result.banks.length > 0) {
+            state.activeBank = Math.min(metaReq.result.activeBank || 0, metaReq.result.banks.length - 1);
+            state.masterVolume = metaReq.result.masterVolume ?? 0.9;
+            state.fadeDuration = metaReq.result.fadeDuration ?? 1.5;
+            state.theme = metaReq.result.theme || 'dark';
+            state.hideEmpty = Boolean(metaReq.result.hideEmpty);
+            state.presets = Array.isArray(metaReq.result.presets) ? metaReq.result.presets : [];
+            state.banks = metaReq.result.banks.map((b, idx) => {
+              const id = b.id || `legacy_${idx}`;
+              const pads = (b.pads || []).map((p, pi) => ({
+                ...createEmptyPad(pi, p.id || String(pi)),
+                ...p,
+                id: p.id || String(pi)
+              }));
+              return { id, name: b.name || `セット ${idx + 1}`, pads };
+            });
+            hasMeta = true;
+          }
+        };
+
+        audioCursor.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            tempAudio.set(cursor.key, cursor.value);
+            cursor.continue();
+          }
+        };
+
+        tx.oncomplete = () => {
+          // Support migrating legacy numeric keys ("0-1" -> "legacy_0-1")
+          tempAudio.forEach((val, key) => {
+            if (/^\d+-\d+$/.test(key)) {
+              const [bIdx, pIdx] = key.split('-').map(Number);
+              const targetBank = state.banks[bIdx];
+              const mappedKey = targetBank ? `${targetBank.id}-${pIdx}` : key;
+              rawAudioStore.set(mappedKey, val);
+            } else {
+              rawAudioStore.set(key, val);
+            }
+          });
+          resolve(hasMeta);
+        };
+        tx.onerror = () => resolve(false);
+      } catch (_) {
+        resolve(false);
+      }
+    });
+  }
+
+  // ---- File Loading & Assignment ----
+  async function loadFileIntoPad(bankIdx, padIdx, file) {
+    if (!file) return false;
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      ensureAudioContext();
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+      const key = padKey(bankIdx, padIdx);
+      const rawObj = {
+        buffer: arrayBuffer,
+        fileName: file.name,
+        mime: file.type || 'audio/mpeg'
+      };
+      rawAudioStore.set(key, rawObj);
+      decodedBuffers.set(key, decoded);
+
+      const pad = state.banks[bankIdx].pads[padIdx];
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      if (!pad.name || pad.builtinSynth) {
+        pad.name = baseName;
+      }
+      pad.fileName = file.name;
+      pad.builtinSynth = null;
+      pad.duration = decoded.duration;
+
+      await saveAudioToDB(key, rawObj);
+      await saveMetaToDB();
+      renderPads();
+      showToast(`「${pad.name}」を登録しました`);
+      return true;
+    } catch (_) {
+      showToast(`「${file.name}」のデコードに失敗しました`, 'error');
+      return false;
+    }
+  }
+
+  // ---- Render UI ----
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderBankTabs() {
+    bankTabs.innerHTML = '';
+    state.banks.forEach((bank, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `bank-tab ${idx === state.activeBank ? 'active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', idx === state.activeBank ? 'true' : 'false');
+      btn.draggable = !state.liveLocked;
+      const count = bank.pads.filter(p => p.fileName || p.builtinSynth).length;
+      const fHint = idx < 8 ? `<span class="kbd-hint">F${idx + 1}</span>` : '';
+      btn.innerHTML = `<span class="drag-grip edit-only" title="ドラッグで順番を変更">⋮⋮</span>${fHint}<span>${escapeHtml(bank.name)}</span><span style="font-size:11px;opacity:0.65;">(${count})</span>`;
+      btn.addEventListener('click', () => switchBank(idx));
+
+      btn.addEventListener('dragstart', (e) => {
+        if (state.liveLocked) {
+          e.preventDefault();
+          return;
+        }
+        draggedBankIdx = idx;
+        btn.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', String(idx)); } catch (_) {}
+      });
+
+      btn.addEventListener('dragend', () => {
+        draggedBankIdx = null;
+        btn.classList.remove('dragging');
+        bankTabs.querySelectorAll('.bank-tab').forEach(el => {
+          el.classList.remove('drag-insert-left', 'drag-insert-right');
+        });
+      });
+
+      btn.addEventListener('dragover', (e) => {
+        if (draggedBankIdx === null || draggedBankIdx === idx || state.liveLocked) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        const rect = btn.getBoundingClientRect();
+        const isLeft = (e.clientX - rect.left) < rect.width / 2;
+        btn.classList.toggle('drag-insert-left', isLeft);
+        btn.classList.toggle('drag-insert-right', !isLeft);
+      });
+
+      btn.addEventListener('dragleave', () => {
+        btn.classList.remove('drag-insert-left', 'drag-insert-right');
+      });
+
+      btn.addEventListener('drop', (e) => {
+        e.preventDefault();
+        btn.classList.remove('drag-insert-left', 'drag-insert-right');
+        if (draggedBankIdx === null || draggedBankIdx === idx || state.liveLocked) return;
+        const rect = btn.getBoundingClientRect();
+        const insertAfter = (e.clientX - rect.left) >= rect.width / 2;
+        const activeId = state.banks[state.activeBank] ? state.banks[state.activeBank].id : null;
+        const [moved] = state.banks.splice(draggedBankIdx, 1);
+        let targetIdx = idx;
+        if (draggedBankIdx < idx) targetIdx--;
+        if (insertAfter) targetIdx++;
+        state.banks.splice(targetIdx, 0, moved);
+        if (activeId) {
+          const newActive = state.banks.findIndex(b => b.id === activeId);
+          if (newActive !== -1) state.activeBank = newActive;
+        }
+        draggedBankIdx = null;
+        saveMetaToDB();
+        renderBankTabs();
+        showToast(`「${moved.name}」の順番を変更しました`);
+      });
+
+      bankTabs.appendChild(btn);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'btn-add-set edit-only';
+    addBtn.title = '「◯◯のネタ用」「企画用」などの新しいファイル（セット）を追加';
+    addBtn.textContent = '＋ 新しいセット';
+    addBtn.addEventListener('click', () => {
+      bankModalMode = 'create';
+      bankModalTitle.textContent = '新しいセットを作成';
+      bankNameInput.value = '';
+      bankModal.classList.add('open');
+      bankNameInput.focus();
+    });
+    bankTabs.appendChild(addBtn);
+
+    // Disable delete button if only 1 set remains
+    deleteSetBtn.disabled = state.banks.length <= 1;
+    deleteSetBtn.style.opacity = state.banks.length <= 1 ? '0.45' : '1';
+  }
+
+  function renderPads() {
+    const bank = state.banks[state.activeBank];
+    if (!bank) return;
+    padGrid.innerHTML = '';
+
+    let visibleCount = 0;
+    bank.pads.forEach((pad, idx) => {
+      const key = padKey(state.activeBank, idx);
+      const hasAudio = Boolean(pad.fileName || pad.builtinSynth);
+      if (state.hideEmpty && !hasAudio) return;
+      visibleCount++;
+      const isPlaying = activeVoices.has(key);
+
+      const card = document.createElement('div');
+      const isSelected = bulkMode && selectedPadIndices.has(idx);
+      card.className = `pad ${hasAudio ? '' : 'empty'} ${isPlaying ? 'playing' : ''} ${isSelected ? 'bulk-selected' : ''}`;
+      card.dataset.idx = String(idx);
+      card.style.setProperty('--pad-accent', pad.color || '#3b82f6');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', hasAudio ? `${pad.name}を再生` : `空きパッド ${idx + 1}`);
+
+      const midiHtml = (pad.midiNote !== null && pad.midiNote !== undefined)
+        ? `<span class="midi-badge">MIDI ${pad.midiNote}</span>`
+        : '';
+
+      const volKeyHtml = (pad.volUpKey || pad.volDownKey)
+        ? `<span class="vol-key-badge" title="個別ボリュームキー">VOL ${pad.volDownKey ? escapeHtml(formatKeyCode(pad.volDownKey)) : '-'}/${pad.volUpKey ? escapeHtml(formatKeyCode(pad.volUpKey)) : '-'}</span>`
+        : '';
+
+      card.innerHTML = `
+        <div class="pad-top">
+          <div class="pad-badges">
+            <span class="pad-select-check" aria-hidden="true">${isSelected ? '✓' : ''}</span>
+            <button type="button" class="key-badge-btn ${inlineKeyPadIdx === idx ? 'listening' : ''}" title="クリックして物理キーを直接割り当て">${inlineKeyPadIdx === idx ? 'キー待ち...' : escapeHtml(formatKeyCode(pad.keyCode))}</button>
+            ${midiHtml}
+            ${volKeyHtml}
+            ${hasAudio ? `<span class="mode-badge">${MODE_LABELS[pad.mode] || '頭出し'}</span>` : ''}
+          </div>
+          <div class="pad-top-actions">
+            <button type="button" class="pad-color-dot" style="background:${pad.color || '#3b82f6'}" title="クリックでパッド色を変更" aria-label="パッド色を変更"></button>
+            <button type="button" class="pad-edit-btn" title="パッド設定・音源登録" aria-label="パッド設定">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+            <button type="button" class="pad-remove-btn" title="この枠を削除" aria-label="枠を削除">✕</button>
+          </div>
+        </div>
+        <div class="pad-center">
+          <div class="pad-name">${hasAudio ? escapeHtml(pad.name) : '+ MP3をドロップ / クリック'}</div>
+          <div class="pad-source">${hasAudio ? escapeHtml(pad.fileName) : `パッド ${idx + 1}`}</div>
+        </div>
+        <div class="pad-footer">
+          <div class="pad-vol-row">
+            <button type="button" class="pad-vol-btn pad-vol-down" title="このパッドの音量を下げる" aria-label="音量ダウン">−</button>
+            <input type="range" class="range-input boost pad-vol-slider" min="0" max="1.5" step="0.01" value="${pad.volume}" aria-label="個別音量スライダー">
+            <button type="button" class="pad-vol-btn pad-vol-up" title="このパッドの音量を上げる" aria-label="音量アップ">＋</button>
+          </div>
+          <div class="pad-vol-steps">
+            <button type="button" class="vol-step-btn" data-vol="0">0</button>
+            <button type="button" class="vol-step-btn" data-vol="0.25">25</button>
+            <button type="button" class="vol-step-btn" data-vol="0.5">50</button>
+            <button type="button" class="vol-step-btn" data-vol="0.75">75</button>
+            <button type="button" class="vol-step-btn" data-vol="1">100</button>
+          </div>
+          <div class="pad-meta-row">
+            <span class="pad-vol-pct">VOL ${Math.round(pad.volume * 100)}%</span>
+            <span class="pad-time">${pad.duration ? formatTime(pad.duration) : '--:--'}</span>
+          </div>
+        </div>
+        <div class="pad-progress-track">
+          <div class="pad-progress-fill"></div>
+        </div>
+      `;
+
+      const colorDot = card.querySelector('.pad-color-dot');
+      colorDot.addEventListener('pointerdown', (e) => e.stopPropagation());
+      colorDot.addEventListener('pointerup', (e) => e.stopPropagation());
+      colorDot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.liveLocked) return;
+        const curIdx = PALETTE.indexOf(pad.color);
+        const nextColor = PALETTE[(curIdx + 1) % PALETTE.length];
+        pad.color = nextColor;
+        card.style.setProperty('--pad-accent', nextColor);
+        colorDot.style.background = nextColor;
+        saveMetaToDB();
+      });
+
+      const editBtn = card.querySelector('.pad-edit-btn');
+      editBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      editBtn.addEventListener('pointerup', (e) => e.stopPropagation());
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!state.liveLocked) openEditModal(idx);
+      });
+
+      const removeBtn = card.querySelector('.pad-remove-btn');
+      removeBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      removeBtn.addEventListener('pointerup', (e) => e.stopPropagation());
+      removeBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (state.liveLocked) return;
+        await removePadAt(state.activeBank, idx);
+      });
+
+      const keyBadgeBtn = card.querySelector('.key-badge-btn');
+      keyBadgeBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      keyBadgeBtn.addEventListener('pointerup', (e) => e.stopPropagation());
+      keyBadgeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.liveLocked) return;
+        if (inlineKeyPadIdx === idx) {
+          inlineKeyPadIdx = null;
+          renderPads();
+          return;
+        }
+        inlineKeyPadIdx = idx;
+        renderPads();
+        showToast(`パッド ${idx + 1} に割り当てたい物理キーを押してください（Escでキャンセル）`);
+      });
+
+      const volDownBtn = card.querySelector('.pad-vol-down');
+      const volUpBtn = card.querySelector('.pad-vol-up');
+      const volSlider = card.querySelector('.pad-vol-slider');
+      const volStepsWrap = card.querySelector('.pad-vol-steps');
+      updateRangeFill(volSlider);
+      updateStepButtonsActive(volStepsWrap, pad.volume);
+
+      [volDownBtn, volUpBtn, volSlider, volStepsWrap].forEach(el => {
+        el.addEventListener('pointerdown', (e) => e.stopPropagation());
+        el.addEventListener('pointerup', (e) => e.stopPropagation());
+        el.addEventListener('click', (e) => e.stopPropagation());
+      });
+
+      volStepsWrap.querySelectorAll('.vol-step-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setPadVolume(state.activeBank, idx, parseFloat(btn.dataset.vol), true, true);
+        });
+      });
+
+      volSlider.addEventListener('input', () => {
+        setPadVolume(state.activeBank, idx, parseFloat(volSlider.value), false, true);
+      });
+      volSlider.addEventListener('change', () => {
+        saveMetaToDB();
+        volSlider.blur();
+      });
+
+      volDownBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        adjustPadVolume(state.activeBank, idx, -0.1, true);
+      });
+      volUpBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        adjustPadVolume(state.activeBank, idx, 0.1, true);
+      });
+
+      // Scroll-safe pointer handling:
+      // - In bulk mode: toggle selection instead of playing
+      // - Touch: wait for pointerup without drag (>8px) so scrolling never triggers audio
+      // - Mouse/Pen: instant zero-latency trigger on pointerdown
+      let touchState = null;
+
+      card.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.target.closest('.pad-edit-btn, .pad-remove-btn, .pad-vol-btn, .pad-vol-slider, .pad-vol-steps, .pad-color-dot, .key-badge-btn')) return;
+
+        if (bulkMode) {
+          if (selectedPadIndices.has(idx)) selectedPadIndices.delete(idx);
+          else selectedPadIndices.add(idx);
+          updateBulkBarUI();
+          renderPads();
+          return;
+        }
+
+        if (e.pointerType === 'touch') {
+          touchState = {
+            id: e.pointerId,
+            x: e.clientX,
+            y: e.clientY,
+            moved: false,
+            holdTimer: null,
+            holdTriggered: false
+          };
+          if (pad.mode === 'hold') {
+            touchState.holdTimer = setTimeout(() => {
+              if (touchState && !touchState.moved) {
+                touchState.holdTriggered = true;
+                triggerPad(state.activeBank, idx, true);
+              }
+            }, 120);
+          }
+          return;
+        }
+
+        // Mouse or Pen: fire immediately
+        triggerPad(state.activeBank, idx);
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!touchState || e.pointerId !== touchState.id) return;
+        const dist = Math.hypot(e.clientX - touchState.x, e.clientY - touchState.y);
+        if (dist > 8) {
+          touchState.moved = true;
+          if (touchState.holdTimer) {
+            clearTimeout(touchState.holdTimer);
+            touchState.holdTimer = null;
+          }
+        }
+      });
+
+      card.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch') {
+          if (touchState && e.pointerId === touchState.id) {
+            if (touchState.holdTimer) clearTimeout(touchState.holdTimer);
+            if (!touchState.moved) {
+              if (pad.mode === 'hold') {
+                if (touchState.holdTriggered) releaseHoldPad(state.activeBank, idx);
+              } else {
+                triggerPad(state.activeBank, idx);
+              }
+            }
+            touchState = null;
+          }
+          return;
+        }
+        releaseHoldPad(state.activeBank, idx);
+      });
+
+      card.addEventListener('pointercancel', () => {
+        if (touchState) {
+          if (touchState.holdTimer) clearTimeout(touchState.holdTimer);
+          if (touchState.holdTriggered) releaseHoldPad(state.activeBank, idx);
+          touchState = null;
+        }
+      });
+
+      card.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'touch') {
+          releaseHoldPad(state.activeBank, idx);
+        }
+      });
+
+      // Drag & Drop MP3 directly onto pad
+      card.addEventListener('dragover', (e) => {
+        if (state.liveLocked) return;
+        e.preventDefault();
+        card.classList.add('drag-over');
+      });
+
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over');
+      });
+
+      card.addEventListener('drop', async (e) => {
+        card.classList.remove('drag-over');
+        if (state.liveLocked) return;
+        e.preventDefault();
+        const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name));
+        if (!files.length) {
+          showToast('音声ファイル（MP3 / WAV / M4Aなど）をドロップしてください', 'warn');
+          return;
+        }
+        await loadFileIntoPad(state.activeBank, idx, files[0]);
+      });
+
+      padGrid.appendChild(card);
+    });
+
+    if (visibleCount === 0 && state.hideEmpty) {
+      const notice = document.createElement('div');
+      notice.style.cssText = 'grid-column: 1 / -1; text-align:center; padding:32px 16px; border:1px dashed var(--border-strong); border-radius:12px; color:var(--text-secondary); font-size:13.5px;';
+      notice.textContent = 'このセットには音源がまだ登録されていません。「空き枠を表示」または「＋ 枠を追加」から音源を登録してください。';
+      padGrid.appendChild(notice);
+    }
+
+    if (!state.liveLocked && !state.hideEmpty) {
+      const addCard = document.createElement('button');
+      addCard.type = 'button';
+      addCard.className = 'add-pad-card';
+      addCard.innerHTML = '<span style="font-size:24px; line-height:1;">＋</span><span>枠を追加</span>';
+      addCard.addEventListener('click', () => addNewPadToActiveSet());
+      padGrid.appendChild(addCard);
+    }
+
+    renderBankTabs();
+  }
+
+  function switchBank(idx) {
+    if (idx < 0 || idx >= state.banks.length) return;
+    state.activeBank = idx;
+    inlineKeyPadIdx = null;
+    selectedPadIndices.clear();
+    updateBulkBarUI();
+    saveMetaToDB();
+    renderPads();
+  }
+
+  function updateLockUI() {
+    document.body.classList.toggle('live-locked', state.liveLocked);
+    liveLockBtn.classList.toggle('locked', state.liveLocked);
+    liveLockText.textContent = state.liveLocked ? '本番ロック中' : '編集可';
+    helperBanner.classList.toggle('locked-banner', state.liveLocked);
+    if (state.liveLocked) {
+      helperText.textContent = '本番ロック中：編集やファイル変更は無効化されています。発音と個別ボリューム調整のみ安全に操作できます。';
+      lockIcon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>';
+    } else {
+      helperText.textContent = '上のタブで「◯◯のネタ用」「企画用」などファイル単位で自由に分けられます。各セットは個別に .json ファイルとして保存・読み込み可能です。';
+      lockIcon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path>';
+    }
+  }
+
+  // ---- Edit Modal ----
+  function clearLearnListeningUI() {
+    listeningFor = null;
+    learnKeyBtn.classList.remove('listening');
+    learnMidiBtn.classList.remove('listening');
+    learnVolUpBtn.classList.remove('listening');
+    learnVolDownBtn.classList.remove('listening');
+    if (tempEdit) {
+      learnKeyLabel.textContent = formatKeyCode(tempEdit.keyCode);
+      learnMidiLabel.textContent = formatMidiNote(tempEdit.midiNote);
+      learnVolUpLabel.textContent = formatKeyCode(tempEdit.volUpKey);
+      learnVolDownLabel.textContent = formatKeyCode(tempEdit.volDownKey);
+    }
+  }
+
+  function renderSwatches(selectedColor) {
+    colorSwatches.innerHTML = '';
+    PALETTE.forEach(hex => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `swatch ${hex === selectedColor ? 'selected' : ''}`;
+      btn.style.background = hex;
+      btn.setAttribute('aria-label', `色 ${hex}`);
+      btn.addEventListener('click', () => {
+        tempEdit.color = hex;
+        renderSwatches(hex);
+      });
+      colorSwatches.appendChild(btn);
+    });
+  }
+
+  function openEditModal(padIdx) {
+    editingPadIdx = padIdx;
+    pendingFileData = null;
+    const pad = state.banks[state.activeBank].pads[padIdx];
+    tempEdit = { ...pad };
+
+    editModalTitle.textContent = `パッド ${padIdx + 1} の設定（${state.banks[state.activeBank].name}）`;
+    padNameInput.value = tempEdit.name || '';
+    modalCurrentFile.textContent = tempEdit.fileName || '未設定（ファイルを選択してください）';
+    clearLearnListeningUI();
+    padModeSelect.value = tempEdit.mode || 'retrigger';
+    padVolRange.value = String(tempEdit.volume ?? 1);
+    updateRangeFill(padVolRange);
+    padVolText.textContent = `${Math.round((tempEdit.volume ?? 1) * 100)}%`;
+    renderSwatches(tempEdit.color || PALETTE[0]);
+
+    editModal.classList.add('open');
+  }
+
+  function closeEditModalFn() {
+    clearLearnListeningUI();
+    editingPadIdx = null;
+    pendingFileData = null;
+    editModal.classList.remove('open');
+  }
+
+  async function handleModalFile(file) {
+    if (!file) return;
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      ensureAudioContext();
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+      pendingFileData = {
+        arrayBuffer,
+        fileName: file.name,
+        mime: file.type || 'audio/mpeg',
+        audioBuffer: decoded
+      };
+      modalCurrentFile.textContent = `${file.name} (${formatTime(decoded.duration)})`;
+      if (!padNameInput.value.trim() || tempEdit.builtinSynth) {
+        padNameInput.value = file.name.replace(/\.[^/.]+$/, '');
+      }
+      tempEdit.builtinSynth = null;
+    } catch (_) {
+      showToast('音声ファイルを読み込めませんでした', 'error');
+    }
+  }
+
+  // ---- Export / Import (Single Set & Full Backup) ----
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToArrayBuffer(base64) {
+    const binary = atob(base64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes.buffer;
+  }
+
+  function sanitizeFilename(name) {
+    return String(name || 'set').replace(/[\\/:*?"<>|]/g, '_').trim() || 'set';
+  }
+
+  function downloadJson(payload, filename) {
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportCurrentSet() {
+    try {
+      const bank = state.banks[state.activeBank];
+      const audioDump = {};
+      bank.pads.forEach((p, idx) => {
+        const key = `${bank.id}-${p.id || idx}`;
+        if (rawAudioStore.has(key)) {
+          const val = rawAudioStore.get(key);
+          audioDump[String(idx)] = {
+            fileName: val.fileName,
+            mime: val.mime,
+            base64: arrayBufferToBase64(val.buffer)
+          };
+        }
+      });
+      const payload = {
+        type: 'pon-dashi-single-set',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        bank,
+        audio: audioDump
+      };
+      downloadJson(payload, `${sanitizeFilename(bank.name)}.json`);
+      showToast(`「${bank.name}.json」を保存しました`);
+    } catch (_) {
+      showToast('セットの保存に失敗しました', 'error');
+    }
+  }
+
+  async function importSingleSetFile(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (data.type === 'pon-dashi-single-set' && data.bank) {
+        const newId = generateSetId();
+        const pads = (data.bank.pads || []).map((p, idx) => ({ ...createEmptyPad(idx, p.id || String(idx)), ...p, id: p.id || String(idx) }));
+        const newSet = {
+          id: newId,
+          name: data.bank.name || file.name.replace(/\.json$/i, ''),
+          pads
+        };
+        if (data.audio && typeof data.audio === 'object') {
+          for (const [idxStr, item] of Object.entries(data.audio)) {
+            const padObj = pads[Number(idxStr)];
+            const key = `${newId}-${padObj ? padObj.id : idxStr}`;
+            const buf = base64ToArrayBuffer(item.base64);
+            const rawObj = { buffer: buf, fileName: item.fileName, mime: item.mime || 'audio/mpeg' };
+            rawAudioStore.set(key, rawObj);
+            await saveAudioToDB(key, rawObj);
+          }
+        }
+        state.banks.push(newSet);
+        state.activeBank = state.banks.length - 1;
+        await saveMetaToDB();
+        if (audioCtx) buildBuiltinSynthBuffers();
+        renderPads();
+        showToast(`「${newSet.name}」を新しいタブとして読み込みました`);
+      } else if (Array.isArray(data.banks)) {
+        // Fallback if user selected a full backup file
+        await importSetlist(file);
+      } else {
+        throw new Error('Invalid set file');
+      }
+    } catch (_) {
+      showToast('セットファイルの読み込みに失敗しました', 'error');
+    }
+  }
+
+  function exportSetlist() {
+    try {
+      const audioDump = {};
+      rawAudioStore.forEach((val, key) => {
+        audioDump[key] = {
+          fileName: val.fileName,
+          mime: val.mime,
+          base64: arrayBufferToBase64(val.buffer)
+        };
+      });
+      const payload = {
+        type: 'pon-dashi-full-backup',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        banks: state.banks,
+        masterVolume: state.masterVolume,
+        fadeDuration: state.fadeDuration,
+        audio: audioDump
+      };
+      downloadJson(payload, `pon-dashi-all-${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('全セットのバックアップを書き出しました');
+    } catch (_) {
+      showToast('書き出しに失敗しました', 'error');
+    }
+  }
+
+  async function importSetlist(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (data.type === 'pon-dashi-single-set' && data.bank) {
+        await importSingleSetFile(file);
+        return;
+      }
+      if (!Array.isArray(data.banks) || !data.banks.length) throw new Error('Invalid format');
+      stopAllSounds(0);
+      rawAudioStore.clear();
+      decodedBuffers.clear();
+
+      state.banks = data.banks.map((b, bIdx) => {
+        const id = b.id || `imported_${bIdx}`;
+        const pads = (b.pads || []).map((p, pIdx) => ({ ...createEmptyPad(pIdx, p.id || String(pIdx)), ...p, id: p.id || String(pIdx) }));
+        return { id, name: b.name || `セット ${bIdx + 1}`, pads };
+      });
+      state.activeBank = 0;
+      state.masterVolume = data.masterVolume ?? 0.9;
+      state.fadeDuration = data.fadeDuration ?? 1.5;
+      masterVolumeEl.value = String(state.masterVolume);
+      updateRangeFill(masterVolumeEl);
+      masterVolPct.textContent = `${Math.round(state.masterVolume * 100)}%`;
+      fadeDurationSelect.value = String(state.fadeDuration);
+      if (masterGain) masterGain.gain.value = state.masterVolume;
+
+      if (data.audio && typeof data.audio === 'object') {
+        for (const [key, item] of Object.entries(data.audio)) {
+          let mappedKey = key;
+          if (/^\d+-\d+$/.test(key)) {
+            const [bi, pi] = key.split('-').map(Number);
+            if (state.banks[bi]) mappedKey = `${state.banks[bi].id}-${pi}`;
+          }
+          const buf = base64ToArrayBuffer(item.base64);
+          const rawObj = { buffer: buf, fileName: item.fileName, mime: item.mime || 'audio/mpeg' };
+          rawAudioStore.set(mappedKey, rawObj);
+          await saveAudioToDB(mappedKey, rawObj);
+        }
+      }
+      await saveMetaToDB();
+      if (audioCtx) buildBuiltinSynthBuffers();
+      renderPads();
+      showToast('全セットを復元しました');
+    } catch (_) {
+      showToast('バックアップの読み込みに失敗しました', 'error');
+    }
+  }
+
+  // ---- Web MIDI API ----
+  function initMIDI() {
+    if (!navigator.requestMIDIAccess) {
+      midiStatusText.textContent = 'MIDI: 非対応ブラウザ';
+      return;
+    }
+    navigator.requestMIDIAccess().then((access) => {
+      midiAccess = access;
+      bindMidiInputs();
+      midiAccess.onstatechange = bindMidiInputs;
+    }).catch(() => {
+      midiStatusText.textContent = 'MIDI: 権限なし';
+    });
+  }
+
+  function bindMidiInputs() {
+    if (!midiAccess) return;
+    let count = 0;
+    midiAccess.inputs.forEach(input => {
+      count++;
+      input.onmidimessage = handleMidiMessage;
+    });
+    midiDot.classList.toggle('connected', count > 0);
+    midiStatusText.textContent = count > 0 ? `MIDI: ${count}台接続中` : 'MIDI: 未接続';
+  }
+
+  function handleMidiMessage(msg) {
+    const [status, note, velocity] = msg.data;
+    const cmd = status & 0xf0;
+    const isNoteOn = (cmd === 0x90 && velocity > 0);
+    const isNoteOff = (cmd === 0x80) || (cmd === 0x90 && velocity === 0);
+
+    if (editModal.classList.contains('open') && listeningFor === 'midi' && isNoteOn) {
+      tempEdit.midiNote = note;
+      clearLearnListeningUI();
+      showToast(`MIDIノート ${formatMidiNote(note)} を割り当てました`);
+      return;
+    }
+
+    if (editModal.classList.contains('open') || bankModal.classList.contains('open') || deleteSetModal.classList.contains('open')) return;
+
+    const bank = state.banks[state.activeBank];
+    if (!bank) return;
+    bank.pads.forEach((pad, idx) => {
+      if (pad.midiNote === note) {
+        if (isNoteOn) triggerPad(state.activeBank, idx);
+        else if (isNoteOff) releaseHoldPad(state.activeBank, idx);
+      }
+    });
+  }
+
+  // ---- Keyboard Handling ----
+  window.addEventListener('keydown', (e) => {
+    // Modal key learning
+    if (editModal.classList.contains('open')) {
+      if (listeningFor === 'key' || listeningFor === 'volUp' || listeningFor === 'volDown') {
+        e.preventDefault();
+        if (e.code === 'Escape') {
+          clearLearnListeningUI();
+          return;
+        }
+        if (listeningFor === 'key') {
+          tempEdit.keyCode = e.code;
+          showToast(`発音キー「${formatKeyCode(e.code)}」を割り当てました`);
+        } else if (listeningFor === 'volUp') {
+          tempEdit.volUpKey = e.code;
+          showToast(`音量アップキー「${formatKeyCode(e.code)}」を割り当てました`);
+        } else if (listeningFor === 'volDown') {
+          tempEdit.volDownKey = e.code;
+          showToast(`音量ダウンキー「${formatKeyCode(e.code)}」を割り当てました`);
+        }
+        clearLearnListeningUI();
+        return;
+      }
+      if (e.code === 'Escape') {
+        closeEditModalFn();
+      }
+      return;
+    }
+
+    if (bankModal.classList.contains('open')) {
+      if (e.code === 'Escape') bankModal.classList.remove('open');
+      return;
+    }
+
+    if (deleteSetModal.classList.contains('open')) {
+      if (e.code === 'Escape') deleteSetModal.classList.remove('open');
+      return;
+    }
+
+    if (presetModal.classList.contains('open')) {
+      if (e.code === 'Escape') presetModal.classList.remove('open');
+      return;
+    }
+
+    if (helpModal.classList.contains('open')) {
+      if (e.code === 'Escape') helpModal.classList.remove('open');
+      return;
+    }
+
+    // Direct physical key assignment on pad card
+    if (inlineKeyPadIdx !== null) {
+      e.preventDefault();
+      if (e.code === 'Escape') {
+        inlineKeyPadIdx = null;
+        renderPads();
+        showToast('キー割り当てをキャンセルしました');
+        return;
+      }
+      const bank = state.banks[state.activeBank];
+      if (bank && bank.pads[inlineKeyPadIdx]) {
+        // Prevent duplicate key binding in same set
+        bank.pads.forEach((p, i) => {
+          if (i !== inlineKeyPadIdx && p.keyCode === e.code) p.keyCode = '';
+        });
+        bank.pads[inlineKeyPadIdx].keyCode = e.code;
+        const targetLabel = bank.pads[inlineKeyPadIdx].name || `パッド ${inlineKeyPadIdx + 1}`;
+        inlineKeyPadIdx = null;
+        saveMetaToDB();
+        renderPads();
+        showToast(`${targetLabel} に物理キー「${formatKeyCode(e.code)}」を割り当てました`);
+      }
+      return;
+    }
+
+    const activeEl = document.activeElement;
+    const tag = activeEl && activeEl.tagName;
+    const isTextInput = (tag === 'TEXTAREA') || (tag === 'INPUT' && !['range', 'button', 'checkbox', 'radio', 'color'].includes(activeEl.type));
+    if (isTextInput) return;
+
+    // Global transport shortcuts
+    if (e.code === 'Escape') {
+      e.preventDefault();
+      stopAllSounds(0);
+      return;
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (e.shiftKey) {
+        stopAllSounds(state.fadeDuration);
+      } else {
+        stopAllSounds(0);
+      }
+      return;
+    }
+
+    // Set switching F1-F8
+    if (/^F[1-8]$/.test(e.code)) {
+      const targetIdx = Number(e.code.slice(1)) - 1;
+      if (targetIdx < state.banks.length) {
+        e.preventDefault();
+        switchBank(targetIdx);
+      }
+      return;
+    }
+
+    const bank = state.banks[state.activeBank];
+    if (!bank) return;
+
+    // Individual pad volume keys (allow repeat for smooth holding)
+    let volMatched = false;
+    bank.pads.forEach((pad, idx) => {
+      if (pad.volUpKey && pad.volUpKey === e.code) {
+        e.preventDefault();
+        adjustPadVolume(state.activeBank, idx, 0.1, e.repeat);
+        volMatched = true;
+      } else if (pad.volDownKey && pad.volDownKey === e.code) {
+        e.preventDefault();
+        adjustPadVolume(state.activeBank, idx, -0.1, e.repeat);
+        volMatched = true;
+      }
+    });
+    if (volMatched) return;
+
+    if (e.repeat) return;
+
+    // Match pad trigger key in active bank
+    bank.pads.forEach((pad, idx) => {
+      if (pad.keyCode && pad.keyCode === e.code) {
+        e.preventDefault();
+        if (pad.mode === 'hold') {
+          heldKeyPads.add(`${state.activeBank}|${idx}|${e.code}`);
+        }
+        triggerPad(state.activeBank, idx, pad.mode === 'hold');
+      }
+    });
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (!heldKeyPads.size) return;
+    Array.from(heldKeyPads).forEach(token => {
+      const [b, idx, code] = token.split('|');
+      if (code === e.code) {
+        heldKeyPads.delete(token);
+        releaseHoldPad(Number(b), Number(idx));
+      }
+    });
+  });
+
+  // ---- Event Listeners ----
+  stopAllBtn.addEventListener('click', () => stopAllSounds(0));
+  fadeAllBtn.addEventListener('click', () => stopAllSounds(state.fadeDuration));
+
+  fadeDurationSelect.addEventListener('change', () => {
+    state.fadeDuration = parseFloat(fadeDurationSelect.value) || 1.5;
+    saveMetaToDB();
+    fadeDurationSelect.blur();
+  });
+
+  liveLockBtn.addEventListener('click', () => {
+    state.liveLocked = !state.liveLocked;
+    if (state.liveLocked) {
+      bulkMode = false;
+      inlineKeyPadIdx = null;
+      selectedPadIndices.clear();
+      updateBulkBarUI();
+    }
+    updateLockUI();
+    renderBankTabs();
+    renderPads();
+    showToast(state.liveLocked ? '本番ロックをONにしました' : '編集ロックを解除しました');
+  });
+
+  themeSelect.addEventListener('change', () => {
+    applyTheme(themeSelect.value);
+    saveMetaToDB();
+    themeSelect.blur();
+  });
+
+  masterVolumeEl.addEventListener('input', () => {
+    setMasterVolume(parseFloat(masterVolumeEl.value), true);
+  });
+  masterVolumeEl.addEventListener('change', () => {
+    masterVolumeEl.blur();
+  });
+
+  masterVolDown.addEventListener('click', () => {
+    setMasterVolume(state.masterVolume - 0.05, true);
+  });
+
+  masterVolUp.addEventListener('click', () => {
+    setMasterVolume(state.masterVolume + 0.05, true);
+  });
+
+  batchUploadBtn.addEventListener('click', () => batchFileInput.click());
+  batchFileInput.addEventListener('change', async () => {
+    const files = Array.from(batchFileInput.files || []);
+    if (!files.length) return;
+    const bank = state.banks[state.activeBank];
+    let assigned = 0;
+    for (const file of files) {
+      let emptyIdx = bank.pads.findIndex(p => !p.fileName && !p.builtinSynth);
+      if (emptyIdx === -1) {
+        bank.pads.push(createEmptyPad(bank.pads.length));
+        emptyIdx = bank.pads.length - 1;
+      }
+      const ok = await loadFileIntoPad(state.activeBank, emptyIdx, file);
+      if (ok) assigned++;
+    }
+    if (assigned > 1) {
+      showToast(`${assigned}個の音源を空きパッドに一括登録しました`);
+    }
+    batchFileInput.value = '';
+  });
+
+  exportCurrentSetBtn.addEventListener('click', exportCurrentSet);
+  importSetFileBtn.addEventListener('click', () => importSetFileInput.click());
+  importSetFileInput.addEventListener('change', () => {
+    if (importSetFileInput.files && importSetFileInput.files[0]) {
+      importSingleSetFile(importSetFileInput.files[0]);
+      importSetFileInput.value = '';
+    }
+  });
+
+  exportBtn.addEventListener('click', exportSetlist);
+  importBtn.addEventListener('click', () => importFileInput.click());
+  importFileInput.addEventListener('change', () => {
+    if (importFileInput.files && importFileInput.files[0]) {
+      importSetlist(importFileInput.files[0]);
+      importFileInput.value = '';
+    }
+  });
+
+  // Set Rename / Create Modal
+  renameBankBtn.addEventListener('click', () => {
+    bankModalMode = 'rename';
+    bankModalTitle.textContent = 'セット名を変更';
+    bankNameInput.value = state.banks[state.activeBank].name;
+    bankModal.classList.add('open');
+    bankNameInput.focus();
+  });
+  closeBankModal.addEventListener('click', () => bankModal.classList.remove('open'));
+  cancelBankBtn.addEventListener('click', () => bankModal.classList.remove('open'));
+  saveBankBtn.addEventListener('click', () => {
+    const val = bankNameInput.value.trim();
+    if (!val) {
+      showToast('セット名を入力してください', 'warn');
+      return;
+    }
+    if (bankModalMode === 'create') {
+      const newSet = createEmptySet(val);
+      state.banks.push(newSet);
+      state.activeBank = state.banks.length - 1;
+      saveMetaToDB();
+      renderPads();
+      showToast(`「${val}」を作成しました`);
+    } else {
+      state.banks[state.activeBank].name = val;
+      saveMetaToDB();
+      renderBankTabs();
+      showToast(`セット名を「${val}」に変更しました`);
+    }
+    bankModal.classList.remove('open');
+  });
+
+  bankNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveBankBtn.click();
+    }
+  });
+
+  // Delete Set Modal
+  deleteSetBtn.addEventListener('click', () => {
+    if (state.banks.length <= 1) return;
+    const current = state.banks[state.activeBank];
+    deleteSetMessage.textContent = `「${current.name}」と、このセットに登録されている音源を削除します。必要であれば先に「このセットを保存」で書き出してください。`;
+    deleteSetModal.classList.add('open');
+  });
+  closeDeleteSetModal.addEventListener('click', () => deleteSetModal.classList.remove('open'));
+  cancelDeleteSetBtn.addEventListener('click', () => deleteSetModal.classList.remove('open'));
+  deleteSetModal.addEventListener('click', (e) => {
+    if (e.target === deleteSetModal) deleteSetModal.classList.remove('open');
+  });
+  confirmDeleteSetBtn.addEventListener('click', async () => {
+    if (state.banks.length <= 1) return;
+    const removed = state.banks[state.activeBank];
+    removed.pads.forEach((p, idx) => {
+      const key = `${removed.id}-${p.id || idx}`;
+      stopPadVoices(key, 0.01);
+      rawAudioStore.delete(key);
+      decodedBuffers.delete(key);
+      saveAudioToDB(key, null);
+    });
+    state.banks.splice(state.activeBank, 1);
+    state.activeBank = Math.max(0, state.activeBank - 1);
+    await saveMetaToDB();
+    renderPads();
+    deleteSetModal.classList.remove('open');
+    showToast(`「${removed.name}」を削除しました`, 'warn');
+  });
+
+  // Edit Modal Controls
+  closeEditModal.addEventListener('click', closeEditModalFn);
+  editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) closeEditModalFn();
+  });
+  bankModal.addEventListener('click', (e) => {
+    if (e.target === bankModal) bankModal.classList.remove('open');
+  });
+
+  modalFileDrop.addEventListener('click', () => modalFileInput.click());
+  modalFileInput.addEventListener('change', () => {
+    if (modalFileInput.files && modalFileInput.files[0]) {
+      handleModalFile(modalFileInput.files[0]);
+      modalFileInput.value = '';
+    }
+  });
+  modalFileDrop.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    modalFileDrop.classList.add('drag-over');
+  });
+  modalFileDrop.addEventListener('dragleave', () => modalFileDrop.classList.remove('drag-over'));
+  modalFileDrop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    modalFileDrop.classList.remove('drag-over');
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleModalFile(file);
+  });
+
+  function startListening(target, btnEl, labelEl, promptText) {
+    if (listeningFor === target) {
+      clearLearnListeningUI();
+      return;
+    }
+    clearLearnListeningUI();
+    listeningFor = target;
+    btnEl.classList.add('listening');
+    labelEl.textContent = promptText;
+  }
+
+  learnKeyBtn.addEventListener('click', () => startListening('key', learnKeyBtn, learnKeyLabel, 'キーを押す...'));
+  learnMidiBtn.addEventListener('click', () => startListening('midi', learnMidiBtn, learnMidiLabel, 'MIDIを押す...'));
+  learnVolUpBtn.addEventListener('click', () => startListening('volUp', learnVolUpBtn, learnVolUpLabel, 'キーを押す...'));
+  learnVolDownBtn.addEventListener('click', () => startListening('volDown', learnVolDownBtn, learnVolDownLabel, 'キーを押す...'));
+
+  clearKeyBtn.addEventListener('click', () => {
+    if (!tempEdit) return;
+    tempEdit.keyCode = '';
+    clearLearnListeningUI();
+  });
+  clearMidiBtn.addEventListener('click', () => {
+    if (!tempEdit) return;
+    tempEdit.midiNote = null;
+    clearLearnListeningUI();
+  });
+  clearVolUpBtn.addEventListener('click', () => {
+    if (!tempEdit) return;
+    tempEdit.volUpKey = '';
+    clearLearnListeningUI();
+  });
+  clearVolDownBtn.addEventListener('click', () => {
+    if (!tempEdit) return;
+    tempEdit.volDownKey = '';
+    clearLearnListeningUI();
+  });
+
+  padVolRange.addEventListener('input', () => {
+    const v = parseFloat(padVolRange.value);
+    tempEdit.volume = v;
+    updateRangeFill(padVolRange);
+    padVolText.textContent = `${Math.round(v * 100)}%`;
+  });
+
+  testPadBtn.addEventListener('click', async () => {
+    ensureAudioContext();
+    let buf = null;
+    if (pendingFileData) {
+      buf = pendingFileData.audioBuffer;
+    } else if (editingPadIdx !== null) {
+      buf = await getPadAudioBuffer(state.activeBank, editingPadIdx);
+    }
+    if (!buf) {
+      showToast('試聴する音源がまだありません', 'warn');
+      return;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const g = audioCtx.createGain();
+    g.gain.value = parseFloat(padVolRange.value);
+    src.connect(g);
+    g.connect(masterGain);
+    src.start(0);
+  });
+
+  clearPadBtn.addEventListener('click', async () => {
+    if (editingPadIdx === null) return;
+    const key = padKey(state.activeBank, editingPadIdx);
+    stopPadVoices(key, 0.01);
+    rawAudioStore.delete(key);
+    decodedBuffers.delete(key);
+    await saveAudioToDB(key, null);
+
+    const pad = state.banks[state.activeBank].pads[editingPadIdx];
+    pad.name = '';
+    pad.fileName = '';
+    pad.builtinSynth = null;
+    pad.duration = 0;
+    await saveMetaToDB();
+    renderPads();
+    closeEditModalFn();
+    showToast('パッドの音源をクリアしました');
+  });
+
+  savePadBtn.addEventListener('click', async () => {
+    if (editingPadIdx === null) return;
+    const key = padKey(state.activeBank, editingPadIdx);
+    const pad = state.banks[state.activeBank].pads[editingPadIdx];
+
+    pad.name = padNameInput.value.trim() || (pendingFileData ? pendingFileData.fileName : pad.name);
+    pad.keyCode = tempEdit.keyCode;
+    pad.midiNote = tempEdit.midiNote;
+    pad.volUpKey = tempEdit.volUpKey;
+    pad.volDownKey = tempEdit.volDownKey;
+    pad.mode = padModeSelect.value;
+    pad.volume = parseFloat(padVolRange.value);
+    pad.color = tempEdit.color;
+
+    if (pendingFileData) {
+      const rawObj = {
+        buffer: pendingFileData.arrayBuffer,
+        fileName: pendingFileData.fileName,
+        mime: pendingFileData.mime
+      };
+      rawAudioStore.set(key, rawObj);
+      decodedBuffers.set(key, pendingFileData.audioBuffer);
+      pad.fileName = pendingFileData.fileName;
+      pad.builtinSynth = null;
+      pad.duration = pendingFileData.audioBuffer.duration;
+      await saveAudioToDB(key, rawObj);
+    }
+
+    await saveMetaToDB();
+    renderPads();
+    closeEditModalFn();
+    showToast('パッド設定を保存しました');
+  });
+
+  // ---- Bulk Multi-Select Controls ----
+  function updateBulkBarUI() {
+    document.body.classList.toggle('bulk-mode', bulkMode);
+    bulkToggleBtn.classList.toggle('active', bulkMode);
+    bulkBar.classList.toggle('open', bulkMode);
+    bulkCountText.textContent = `${selectedPadIndices.size}個選択中`;
+  }
+
+  function applyBulkVolume(vol, persist = true) {
+    const clamped = Math.max(0, Math.min(1.5, Math.round(vol * 100) / 100));
+    bulkVolSlider.value = String(clamped);
+    updateRangeFill(bulkVolSlider);
+    bulkVolPct.textContent = `${Math.round(clamped * 100)}%`;
+    updateStepButtonsActive(bulkVolSteps, clamped);
+    if (!selectedPadIndices.size) return;
+    selectedPadIndices.forEach(idx => {
+      setPadVolume(state.activeBank, idx, clamped, false, true);
+    });
+    if (persist) saveMetaToDB();
+  }
+
+  function renderBulkColorSwatches() {
+    bulkColorSwatches.innerHTML = '';
+    PALETTE.forEach(hex => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swatch';
+      btn.style.width = '22px';
+      btn.style.height = '22px';
+      btn.style.background = hex;
+      btn.title = '選択パッドの色を一括変更';
+      btn.addEventListener('click', () => {
+        if (!selectedPadIndices.size) {
+          showToast('先にパッドを選択してください', 'warn');
+          return;
+        }
+        const bank = state.banks[state.activeBank];
+        selectedPadIndices.forEach(idx => {
+          if (bank.pads[idx]) bank.pads[idx].color = hex;
+        });
+        saveMetaToDB();
+        renderPads();
+        showToast(`${selectedPadIndices.size}個のパッドカラーを一括変更しました`);
+      });
+      bulkColorSwatches.appendChild(btn);
+    });
+  }
+
+  bulkToggleBtn.addEventListener('click', () => {
+    bulkMode = !bulkMode;
+    inlineKeyPadIdx = null;
+    if (!bulkMode) selectedPadIndices.clear();
+    updateBulkBarUI();
+    renderPads();
+  });
+
+  bulkSelectAllBtn.addEventListener('click', () => {
+    const bank = state.banks[state.activeBank];
+    if (!bank) return;
+    bank.pads.forEach((p, i) => {
+      if (!state.hideEmpty || p.fileName || p.builtinSynth) selectedPadIndices.add(i);
+    });
+    updateBulkBarUI();
+    renderPads();
+  });
+
+  bulkSelectLoadedBtn.addEventListener('click', () => {
+    selectedPadIndices.clear();
+    const bank = state.banks[state.activeBank];
+    bank.pads.forEach((p, i) => {
+      if (p.fileName || p.builtinSynth) selectedPadIndices.add(i);
+    });
+    updateBulkBarUI();
+    renderPads();
+  });
+
+  bulkClearSelBtn.addEventListener('click', () => {
+    selectedPadIndices.clear();
+    updateBulkBarUI();
+    renderPads();
+  });
+
+  bulkVolSlider.addEventListener('input', () => {
+    applyBulkVolume(parseFloat(bulkVolSlider.value), false);
+  });
+  bulkVolSlider.addEventListener('change', () => {
+    if (selectedPadIndices.size) saveMetaToDB();
+  });
+
+  bulkVolSteps.querySelectorAll('.vol-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!selectedPadIndices.size) {
+        showToast('先にパッドを選択してください', 'warn');
+        return;
+      }
+      applyBulkVolume(parseFloat(btn.dataset.vol), true);
+      showToast(`${selectedPadIndices.size}個の音量を ${Math.round(parseFloat(btn.dataset.vol) * 100)}% に一括変更しました`);
+    });
+  });
+
+  bulkModeSelect.addEventListener('change', () => {
+    const mode = bulkModeSelect.value;
+    if (!mode) return;
+    if (!selectedPadIndices.size) {
+      showToast('先にパッドを選択してください', 'warn');
+      bulkModeSelect.value = '';
+      return;
+    }
+    const bank = state.banks[state.activeBank];
+    selectedPadIndices.forEach(idx => {
+      if (bank.pads[idx]) bank.pads[idx].mode = mode;
+    });
+    saveMetaToDB();
+    renderPads();
+    bulkModeSelect.value = '';
+    showToast(`${selectedPadIndices.size}個の再生モードを一括変更しました`);
+  });
+
+  // ---- Master 0/25/50/75/100 Quick Step Buttons ----
+  masterVolSteps.querySelectorAll('.vol-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setMasterVolume(parseFloat(btn.dataset.vol), true);
+    });
+  });
+
+  // ---- Physical Keymap Preset Toggle (Standard <-> Numpad) ----
+  keymapPresetBtn.addEventListener('click', () => {
+    const bank = state.banks[state.activeBank];
+    if (!bank) return;
+    const isCurrentlyNumpad = bank.pads[0] && bank.pads[0].keyCode === NUMPAD_KEYS[0];
+    const targetMap = isCurrentlyNumpad ? DEFAULT_KEYS : NUMPAD_KEYS;
+    bank.pads.forEach((p, idx) => {
+      p.keyCode = targetMap[idx] || '';
+    });
+    saveMetaToDB();
+    renderPads();
+    showToast(isCurrentlyNumpad ? '物理キーを標準配列 (1234/QWER...) に切り替えました' : '物理キーをテンキー配列 (Num0〜9...) に切り替えました');
+  });
+
+  // ---- Settings Presets (Snapshots) ----
+  function updatePresetCount() {
+    presetCountBadge.textContent = String(state.presets.length);
+  }
+
+  function renderPresetList() {
+    updatePresetCount();
+    presetList.innerHTML = '';
+    if (!state.presets.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'font-size:12.5px; color:var(--text-muted); text-align:center; padding:18px 8px; border:1px dashed var(--border-subtle); border-radius:8px;';
+      empty.textContent = 'まだプリセットがありません。上の入力欄から現在の音量バランスやキー設定を保存できます。';
+      presetList.appendChild(empty);
+      return;
+    }
+
+    state.presets.forEach((preset, idx) => {
+      const item = document.createElement('div');
+      item.className = 'preset-item';
+      const dt = preset.savedAt ? new Date(preset.savedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      item.innerHTML = `
+        <div class="preset-info">
+          <div class="preset-name">${escapeHtml(preset.name)}</div>
+          <div class="preset-meta">全体VOL ${Math.round((preset.masterVolume ?? 0.9) * 100)}% ・ テーマ: ${escapeHtml(preset.theme || 'dark')} ${dt ? `・ ${dt}` : ''}</div>
+        </div>
+        <div class="preset-actions">
+          <button type="button" class="btn btn-primary btn-sm preset-apply-btn">適用</button>
+          <button type="button" class="btn btn-danger btn-sm preset-del-btn">削除</button>
+        </div>
+      `;
+
+      item.querySelector('.preset-apply-btn').addEventListener('click', () => {
+        applyPreset(preset);
+      });
+      item.querySelector('.preset-del-btn').addEventListener('click', () => {
+        state.presets.splice(idx, 1);
+        saveMetaToDB();
+        renderPresetList();
+        showToast(`プリセット「${preset.name}」を削除しました`, 'warn');
+      });
+      presetList.appendChild(item);
+    });
+  }
+
+  function applyPreset(preset) {
+    const bank = state.banks[state.activeBank];
+    if (!bank) return;
+    if (Array.isArray(preset.padSettings)) {
+      preset.padSettings.forEach((ps, idx) => {
+        const pad = bank.pads[idx];
+        if (!pad || !ps) return;
+        pad.keyCode = ps.keyCode ?? pad.keyCode;
+        pad.volUpKey = ps.volUpKey ?? '';
+        pad.volDownKey = ps.volDownKey ?? '';
+        pad.mode = ps.mode || pad.mode;
+        pad.color = ps.color || pad.color;
+        setPadVolume(state.activeBank, idx, ps.volume ?? 1.0, false, true);
+      });
+    }
+    if (typeof preset.masterVolume === 'number') {
+      setMasterVolume(preset.masterVolume, false);
+    }
+    if (preset.theme) {
+      applyTheme(preset.theme);
+    }
+    if (typeof preset.fadeDuration === 'number') {
+      state.fadeDuration = preset.fadeDuration;
+      fadeDurationSelect.value = String(preset.fadeDuration);
+    }
+    saveMetaToDB();
+    renderPads();
+    presetModal.classList.remove('open');
+    showToast(`プリセット「${preset.name}」を適用しました`);
+  }
+
+  presetBtn.addEventListener('click', () => {
+    renderPresetList();
+    presetModal.classList.add('open');
+    presetNameInput.focus();
+  });
+  closePresetModal.addEventListener('click', () => presetModal.classList.remove('open'));
+  closePresetModalFooter.addEventListener('click', () => presetModal.classList.remove('open'));
+  presetModal.addEventListener('click', (e) => {
+    if (e.target === presetModal) presetModal.classList.remove('open');
+  });
+
+  savePresetBtn.addEventListener('click', () => {
+    const name = presetNameInput.value.trim();
+    if (!name) {
+      showToast('プリセット名を入力してください', 'warn');
+      return;
+    }
+    const bank = state.banks[state.activeBank];
+    const snapshot = {
+      id: 'pre_' + Date.now().toString(36),
+      name,
+      savedAt: new Date().toISOString(),
+      masterVolume: state.masterVolume,
+      fadeDuration: state.fadeDuration,
+      theme: state.theme,
+      padSettings: bank.pads.map(p => ({
+        volume: p.volume,
+        color: p.color,
+        mode: p.mode,
+        keyCode: p.keyCode,
+        volUpKey: p.volUpKey,
+        volDownKey: p.volDownKey
+      }))
+    };
+    state.presets.unshift(snapshot);
+    presetNameInput.value = '';
+    saveMetaToDB();
+    renderPresetList();
+    showToast(`プリセット「${name}」を保存しました`);
+  });
+
+  presetNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      savePresetBtn.click();
+    }
+  });
+
+  // ---- Pad Slot Management (Hide / Remove / Prune / Add) ----
+  function updateHideEmptyUI() {
+    hideEmptyBtn.classList.toggle('btn-toggle-active', state.hideEmpty);
+    hideEmptyBtn.textContent = state.hideEmpty ? '空き枠を表示' : '空き枠を隠す';
+  }
+
+  async function removePadAt(bankIdx, padIdx) {
+    const bank = state.banks[bankIdx];
+    if (!bank || !bank.pads[padIdx]) return;
+    const removed = bank.pads[padIdx];
+    const key = padKey(bankIdx, padIdx);
+    stopPadVoices(key, 0.01);
+    rawAudioStore.delete(key);
+    decodedBuffers.delete(key);
+    await saveAudioToDB(key, null);
+
+    bank.pads.splice(padIdx, 1);
+    selectedPadIndices.clear();
+    inlineKeyPadIdx = null;
+    updateBulkBarUI();
+    await saveMetaToDB();
+    renderPads();
+    showToast(removed.name ? `「${removed.name}」の枠を削除しました` : '空き枠を削除しました');
+  }
+
+  function addNewPadToActiveSet() {
+    const bank = state.banks[state.activeBank];
+    if (!bank) return;
+    const newIdx = bank.pads.length;
+    const pad = createEmptyPad(newIdx);
+    // Pick first unused default key if available
+    const usedKeys = new Set(bank.pads.map(p => p.keyCode).filter(Boolean));
+    const freeKey = DEFAULT_KEYS.find(k => !usedKeys.has(k));
+    pad.keyCode = freeKey || '';
+    bank.pads.push(pad);
+    if (state.hideEmpty) {
+      state.hideEmpty = false;
+      updateHideEmptyUI();
+    }
+    saveMetaToDB();
+    renderPads();
+    showToast('新しいパッド枠を追加しました');
+  }
+
+  hideEmptyBtn.addEventListener('click', () => {
+    state.hideEmpty = !state.hideEmpty;
+    updateHideEmptyUI();
+    saveMetaToDB();
+    renderPads();
+    showToast(state.hideEmpty ? '使ってない空き枠を非表示にしました' : '空き枠を再表示しました');
+  });
+
+  pruneEmptyBtn.addEventListener('click', async () => {
+    const bank = state.banks[state.activeBank];
+    if (!bank) return;
+    const before = bank.pads.length;
+    const kept = bank.pads.filter(p => Boolean(p.fileName || p.builtinSynth));
+    const removedCount = before - kept.length;
+    if (removedCount === 0) {
+      showToast('削除できる空き枠はありません', 'warn');
+      return;
+    }
+    bank.pads = kept;
+    selectedPadIndices.clear();
+    inlineKeyPadIdx = null;
+    updateBulkBarUI();
+    await saveMetaToDB();
+    renderPads();
+    showToast(`使ってない空き枠 ${removedCount}個 を一括削除しました`);
+  });
+
+  addPadBtn.addEventListener('click', addNewPadToActiveSet);
+
+  // ---- Help Modal ----
+  helpBtn.addEventListener('click', () => helpModal.classList.add('open'));
+  closeHelpModal.addEventListener('click', () => helpModal.classList.remove('open'));
+  closeHelpModalFooter.addEventListener('click', () => helpModal.classList.remove('open'));
+  helpModal.addEventListener('click', (e) => {
+    if (e.target === helpModal) helpModal.classList.remove('open');
+  });
+
+  // ---- Boot ----
+  async function boot() {
+    initDefaultBanks();
+    const restored = await loadFromDB();
+    if (restored) {
+      masterVolumeEl.value = String(state.masterVolume);
+      fadeDurationSelect.value = String(state.fadeDuration);
+    }
+    applyTheme(state.theme);
+    setMasterVolume(state.masterVolume, false);
+    updateRangeFill(bulkVolSlider);
+    renderBulkColorSwatches();
+    updatePresetCount();
+    updateHideEmptyUI();
+    updateLockUI();
+    renderPads();
+    initMIDI();
+    requestAnimationFrame(animateLoop);
+  }
+
+  // ---- PWA Install & Service Worker ----
+  let deferredInstallPrompt = null;
+  const installPwaBtn = document.getElementById('installPwaBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installPwaBtn) installPwaBtn.style.display = 'inline-flex';
+  });
+  if (installPwaBtn) {
+    installPwaBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+      deferredInstallPrompt = null;
+      installPwaBtn.style.display = 'none';
+    });
+  }
+  window.addEventListener('appinstalled', () => {
+    if (installPwaBtn) installPwaBtn.style.display = 'none';
+    showToast('アプリとしてインストールしました！オフラインでも起動できます');
+  });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
