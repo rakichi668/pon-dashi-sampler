@@ -240,6 +240,38 @@
     margin-top: 2px;
   }
 
+  .badge-unsaved {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.55);
+  }
+
+  .badge-unsaved.show {
+    display: inline-flex;
+  }
+
+  body[data-theme="light"] .badge-unsaved {
+    color: #92400e;
+    background: rgba(245, 158, 11, 0.18);
+  }
+
+  .btn-needs-save {
+    border-color: var(--accent-amber) !important;
+    color: #fde68a !important;
+    background: rgba(245, 158, 11, 0.14) !important;
+  }
+
+  body[data-theme="light"] .btn-needs-save {
+    color: #92400e !important;
+  }
+
   .badge-offline {
     display: inline-flex;
     align-items: center;
@@ -1244,6 +1276,73 @@
     color: #fda4af;
   }
 
+  .pad-toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 2px;
+  }
+
+  .pad-mini-toggle {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1.1;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .pad-mini-toggle:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .pad-mini-toggle.on-loop {
+    background: rgba(34, 211, 238, 0.2);
+    border-color: var(--accent-cyan);
+    color: #a5f3fc;
+  }
+
+  .pad-mini-toggle.on-fade {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: var(--accent-amber);
+    color: #fde68a;
+  }
+
+  .pad-mini-toggle.on-cut {
+    background: rgba(244, 63, 94, 0.2);
+    border-color: var(--accent-rose);
+    color: #fecdd3;
+  }
+
+  body[data-theme="light"] .pad-mini-toggle {
+    background: #f1f5f9;
+    color: #64748b;
+  }
+
+  body[data-theme="light"] .pad-mini-toggle.on-loop {
+    background: rgba(2, 132, 199, 0.15);
+    border-color: #0284c7;
+    color: #0369a1;
+  }
+
+  body[data-theme="light"] .pad-mini-toggle.on-fade {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: #d97706;
+    color: #92400e;
+  }
+
+  body[data-theme="light"] .pad-mini-toggle.on-cut {
+    background: rgba(244, 63, 94, 0.15);
+    border-color: #e11d48;
+    color: #9f1239;
+  }
+
   .mode-badge {
     font-size: 10px;
     font-weight: 700;
@@ -1646,15 +1745,16 @@
       <div class="brand-sub">
         <span>お笑いライブ用サンプラー</span>
         <span class="badge-offline">OFFLINE READY</span>
+        <span class="badge-unsaved" id="unsavedBadge" title="まだファイル(.json)に書き出していない変更があります">● 未保存あり</span>
       </div>
     </div>
   </div>
 
   <div class="transport-controls">
-    <button type="button" id="fadeAllBtn" class="btn btn-fade" title="再生中の音をフェードアウト (Shift+Space)">
+    <button type="button" id="fadeAllBtn" class="btn btn-fade" title="再生中の音をフェードアウト (Esc)">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline><polyline points="16 17 22 17 22 11"></polyline></svg>
       <span>フェード</span>
-      <span class="kbd-hint">⇧Space</span>
+      <span class="kbd-hint">Esc</span>
     </button>
 
     <select id="fadeDurationSelect" class="fade-select" aria-label="フェードアウト秒数">
@@ -1663,10 +1763,10 @@
       <option value="3.0">3.0秒</option>
     </select>
 
-    <button type="button" id="stopAllBtn" class="btn btn-panic" title="全音を即座に停止 (Esc / Space / 設定キー)">
+    <button type="button" id="stopAllBtn" class="btn btn-panic" title="全音を即座に停止 (Space / Backspace / 設定キー)">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
       <span>全停止</span>
-      <span class="kbd-hint" id="stopKeyHint">Esc / Space</span>
+      <span class="kbd-hint" id="stopKeyHint">Space</span>
     </button>
     <button type="button" id="setStopKeyBtn" class="btn stop-key-btn" title="ワンタッチ停止キーを好きな物理キーに変更">停止キー変更</button>
 
@@ -1786,8 +1886,8 @@
   <span>各パッドのキー: 即発音</span>
   <span>個別VOLキー: 再生中でもリアルタイム音量調整</span>
   <span>Shift + 発音キー / 右クリック: 個別停止</span>
-  <span>Esc / Space / Backspace: 緊急全停止</span>
-  <span>Shift + Space: フェードアウト</span>
+  <span>Space / Backspace: 緊急全停止</span>
+  <span>Esc: フェードアウト</span>
   <span>F1〜F8: ファイル(セット)切替</span>
 </footer>
 
@@ -1991,6 +2091,24 @@
 
 <div class="single-drag-banner" aria-hidden="true">好きなパッドにそのままドロップして追加</div>
 
+<!-- Unsaved Changes Modal -->
+<div class="modal-backdrop" id="unsavedModal" role="dialog" aria-modal="true" aria-labelledby="unsavedModalTitle" style="z-index: 150;">
+  <div class="modal" style="max-width: 390px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="unsavedModalTitle">保存せずに閉じますか？</h2>
+      <button type="button" class="close-btn" id="closeUnsavedModal" aria-label="閉じる">✕</button>
+    </div>
+    <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">
+      このパッドの設定変更がまだ保存されていません。破棄して閉じますか？
+    </p>
+    <div class="modal-footer" style="justify-content: flex-end;">
+      <button type="button" id="unsavedCancelBtn" class="btn btn-sm">編集に戻る</button>
+      <button type="button" id="unsavedDiscardBtn" class="btn btn-danger btn-sm">破棄して閉じる</button>
+      <button type="button" id="unsavedSaveBtn" class="btn btn-primary btn-sm">保存して閉じる</button>
+    </div>
+  </div>
+</div>
+
 <div class="grid-drop-overlay" id="gridDropOverlay" aria-hidden="true">
   <div class="drop-title">ここに音声ファイルをドロップ</div>
   <div class="drop-sub">複数ファイル（MP3 / WAV / M4A / OGG）をまとめて空き枠に追加します</div>
@@ -2059,6 +2177,8 @@
 
   // Editing & Learning State
   let editingPadIdx = null;
+  let initialEditSnapshot = '';
+  let hasUnsavedExport = false;
   let pendingFileData = null; // { arrayBuffer, fileName, mime, audioBuffer }
   let listeningFor = null;    // 'key' | 'midi' | 'volUp' | 'volDown' | null
   let tempEdit = null;
@@ -2158,6 +2278,12 @@
   const learnStopKeyLabel = document.getElementById('learnStopKeyLabel');
   const clearStopKeyBtn = document.getElementById('clearStopKeyBtn');
   const modalKeyConflictBox = document.getElementById('modalKeyConflictBox');
+  const unsavedModal = document.getElementById('unsavedModal');
+  const closeUnsavedModal = document.getElementById('closeUnsavedModal');
+  const unsavedCancelBtn = document.getElementById('unsavedCancelBtn');
+  const unsavedDiscardBtn = document.getElementById('unsavedDiscardBtn');
+  const unsavedSaveBtn = document.getElementById('unsavedSaveBtn');
+  const unsavedBadge = document.getElementById('unsavedBadge');
   const padModeSelect = document.getElementById('padModeSelect');
   const padVolRange = document.getElementById('padVolRange');
   const padVolText = document.getElementById('padVolText');
@@ -2263,6 +2389,8 @@
       volUpKey: '',
       volDownKey: '',
       stopKey: '',
+      fadeOnStop: false,
+      cutOthers: false,
       mode: 'retrigger',
       volume: 1.0,
       color: PALETTE[idx % 6],
@@ -2288,12 +2416,10 @@
       createEmptySet('企画用', 'set_default_2'),
       createEmptySet('OP・ED用', 'set_default_3')
     ];
-    // Pre-populate first set with 4 handy built-in comedy SE demos
+    // Pre-populate first set with 2 simple built-in demo SEs (正解 / 不正解)
     const demos = [
-      { idx: 0, name: 'ピンポン！(正解)', builtinSynth: 'chime', color: '#10b981', mode: 'retrigger', volUpKey: 'ArrowUp', volDownKey: 'ArrowDown' },
-      { idx: 1, name: 'ブブー！(不正解)', builtinSynth: 'buzzer', color: '#f43f5e', mode: 'retrigger' },
-      { idx: 2, name: 'ドドン！(ツッコミ)', builtinSynth: 'taiko', color: '#f59e0b', mode: 'poly' },
-      { idx: 3, name: 'チーン (オチ)', builtinSynth: 'bell', color: '#a78bfa', mode: 'retrigger' }
+      { idx: 0, name: 'ピンポンピンポン！(正解)', builtinSynth: 'chime', color: '#10b981', mode: 'retrigger', volUpKey: 'ArrowUp', volDownKey: 'ArrowDown' },
+      { idx: 1, name: 'ブブー！(不正解)', builtinSynth: 'buzzer', color: '#f43f5e', mode: 'retrigger' }
     ];
     demos.forEach(d => {
       const p = state.banks[0].pads[d.idx];
@@ -2304,6 +2430,7 @@
       p.mode = d.mode;
       if (d.volUpKey) p.volUpKey = d.volUpKey;
       if (d.volDownKey) p.volDownKey = d.volDownKey;
+      if (d.cutOthers) p.cutOthers = true;
     });
   }
 
@@ -2330,22 +2457,28 @@
     if (!audioCtx) return;
     const sr = audioCtx.sampleRate;
 
-    // 1. Chime (Pin-Pon)
-    const chimeLen = Math.floor(sr * 0.9);
+    // 1. Chime (Pin-Pon-Pin-Pon)
+    const chimeLen = Math.floor(sr * 1.35);
     const chimeBuf = audioCtx.createBuffer(1, chimeLen, sr);
     const chData = chimeBuf.getChannelData(0);
+    const chimeNotes = [
+      { start: 0.0, freq: 880.0, decay: 9.0 },
+      { start: 0.26, freq: 698.46, decay: 8.5 },
+      { start: 0.52, freq: 880.0, decay: 9.0 },
+      { start: 0.78, freq: 698.46, decay: 5.5 }
+    ];
     for (let i = 0; i < chimeLen; i++) {
       const t = i / sr;
       let val = 0;
-      if (t < 0.32) {
-        const env = Math.exp(-t * 8);
-        val = (Math.sin(2 * Math.PI * 880 * t) + 0.35 * Math.sin(2 * Math.PI * 1760 * t)) * env;
-      } else {
-        const t2 = t - 0.32;
-        const env = Math.exp(-t2 * 5.5);
-        val = (Math.sin(2 * Math.PI * 698.46 * t2) + 0.35 * Math.sin(2 * Math.PI * 1396.9 * t2)) * env;
+      for (let n = 0; n < chimeNotes.length; n++) {
+        const note = chimeNotes[n];
+        if (t >= note.start) {
+          const dt = t - note.start;
+          const env = Math.exp(-dt * note.decay);
+          val += (Math.sin(2 * Math.PI * note.freq * dt) + 0.35 * Math.sin(2 * Math.PI * note.freq * 2 * dt)) * env;
+        }
       }
-      chData[i] = val * 0.55;
+      chData[i] = Math.max(-1, Math.min(1, val * 0.5));
     }
     decodedBuffers.set('synth:chime', chimeBuf);
 
@@ -2365,25 +2498,59 @@
     }
     decodedBuffers.set('synth:buzzer', buzBuf);
 
-    // 3. Taiko (Dodon)
-    const taiLen = Math.floor(sr * 0.85);
-    const taiBuf = audioCtx.createBuffer(1, taiLen, sr);
-    const taData = taiBuf.getChannelData(0);
-    for (let i = 0; i < taiLen; i++) {
+    // 3. Drumroll (Smooth, seamless looping snare roll)
+    const rollDur = 2.0;
+    const rollLen = Math.floor(sr * rollDur);
+    const rollBuf = audioCtx.createBuffer(1, rollLen, sr);
+    const rlData = rollBuf.getChannelData(0);
+    const hitsPerSec = 28;
+    const hitInterval = 1.0 / hitsPerSec;
+    const fadeLen = Math.floor(sr * 0.04); // 40ms seamless seam crossfade
+    const rawRoll = new Float32Array(rollLen + fadeLen);
+    let prevN = 0;
+    for (let i = 0; i < rawRoll.length; i++) {
       const t = i / sr;
-      let v = 0;
-      if (t < 0.25) {
-        const freq = 135 * Math.exp(-t * 9) + 52;
-        v += Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 10) * 0.8;
-      }
-      if (t >= 0.18) {
-        const t2 = t - 0.18;
-        const freq2 = 160 * Math.exp(-t2 * 6) + 58;
-        v += Math.sin(2 * Math.PI * freq2 * t2) * Math.exp(-t2 * 5.2) * 0.9;
-      }
-      taData[i] = Math.max(-1, Math.min(1, v * 0.8));
+      const phase = (t % hitInterval) / hitInterval;
+      // Overlapping buzz-roll envelope so there is zero silent gap between hits
+      const env = 0.38 + 0.62 * Math.exp(-phase * 3.8);
+      const white = (Math.random() * 2 - 1);
+      // Light band-shaping for crisp snare wire texture
+      const snare = white - prevN * 0.35;
+      prevN = white;
+      const body = Math.sin(2 * Math.PI * 185 * t) * Math.exp(-phase * 7.5);
+      const handAccent = (Math.floor(t * hitsPerSec) % 2 === 0) ? 1.0 : 0.88;
+      const wave = (snare * 0.28 * env + body * 0.22) * handAccent;
+      rawRoll[i] = Math.max(-1, Math.min(1, wave));
     }
-    decodedBuffers.set('synth:taiko', taiBuf);
+    for (let i = 0; i < rollLen; i++) {
+      rlData[i] = rawRoll[i];
+    }
+    // Crossfade the tail back into the head for a click-free infinite loop
+    for (let i = 0; i < fadeLen; i++) {
+      const mix = i / fadeLen;
+      rlData[i] = rawRoll[rollLen + i] * (1 - mix) + rawRoll[i] * mix;
+    }
+    decodedBuffers.set('synth:drumroll', rollBuf);
+
+    // 4. Cymbal / Roll Ending (Jaan!)
+    const cymLen = Math.floor(sr * 2.0);
+    const cymBuf = audioCtx.createBuffer(1, cymLen, sr);
+    const cyData = cymBuf.getChannelData(0);
+    let lp = 0;
+    for (let i = 0; i < cymLen; i++) {
+      const t = i / sr;
+      // Snare hit punch at the start
+      const punch = Math.sin(2 * Math.PI * (145 * Math.exp(-t * 14) + 52) * t) * Math.exp(-t * 12) * 0.65;
+      // Bright cymbal wash
+      const rawNoise = (Math.random() * 2 - 1);
+      lp = lp * 0.3 + rawNoise * 0.7;
+      const hp = rawNoise - lp * 0.45;
+      const cymEnv = Math.exp(-t * 1.85);
+      const shimmer = 0.85 + 0.15 * Math.sin(2 * Math.PI * 3800 * t);
+      const val = punch + hp * cymEnv * 0.52 * shimmer;
+      cyData[i] = Math.max(-1, Math.min(1, val));
+    }
+    decodedBuffers.set('synth:cymbal', cymBuf);
 
     // 4. Bell (Chiin)
     const bellLen = Math.floor(sr * 1.8);
@@ -2510,6 +2677,59 @@
     setPadVolume(bankIdx, padIdx, nextVol, true, silentToast);
   }
 
+  function getPadStopFadeSec(bankIdx, padIdx, forceFade = null) {
+    if (forceFade !== null) return forceFade;
+    const bank = state.banks[bankIdx];
+    const pad = bank && bank.pads[padIdx];
+    return (pad && pad.fadeOnStop) ? (state.fadeDuration || 1.5) : 0.02;
+  }
+
+  function togglePadLoop(bankIdx, padIdx) {
+    const bank = state.banks[bankIdx];
+    const pad = bank && bank.pads[padIdx];
+    if (!pad) return;
+    const turningOn = pad.mode !== 'loop';
+    pad.mode = turningOn ? 'loop' : 'retrigger';
+
+    // Live-update any currently playing voice so loop can be turned on/off mid-playback!
+    const key = padKey(bankIdx, padIdx);
+    const voices = activeVoices.get(key);
+    if (voices && voices.length) {
+      voices.forEach(v => {
+        try {
+          v.source.loop = turningOn;
+          v.loop = turningOn;
+        } catch (_) {}
+      });
+    }
+    saveMetaToDB();
+    renderPads();
+    const label = pad.name || `パッド ${padIdx + 1}`;
+    showToast(`${label}: ループ ${turningOn ? 'ON' : 'OFF'}`);
+  }
+
+  function togglePadCutOthers(bankIdx, padIdx) {
+    const bank = state.banks[bankIdx];
+    const pad = bank && bank.pads[padIdx];
+    if (!pad) return;
+    pad.cutOthers = !pad.cutOthers;
+    saveMetaToDB();
+    renderPads();
+    const label = pad.name || `パッド ${padIdx + 1}`;
+    showToast(`${label}: 再生時に他を停止 ${pad.cutOthers ? 'ON' : 'OFF'}`);
+  }
+
+  function togglePadFade(bankIdx, padIdx) {
+    const bank = state.banks[bankIdx];
+    const pad = bank && bank.pads[padIdx];
+    if (!pad) return;
+    pad.fadeOnStop = !pad.fadeOnStop;
+    saveMetaToDB();
+    renderPads();
+    const label = pad.name || `パッド ${padIdx + 1}`;
+    showToast(`${label}: 停止時フェード ${pad.fadeOnStop ? `ON (${state.fadeDuration}秒)` : 'OFF'}`);
+  }
+
   function stopPadVoices(key, fadeSec = 0.02) {
     const list = activeVoices.get(key);
     if (!list || !list.length) return;
@@ -2563,8 +2783,19 @@
 
     const existing = activeVoices.get(key);
     if ((pad.mode === 'toggle' || pad.mode === 'loop') && existing && existing.length > 0) {
-      stopPadVoices(key, 0.03);
+      stopPadVoices(key, getPadStopFadeSec(bankIdx, padIdx));
       return;
+    }
+
+    // Choke / Cut all other playing sounds if this pad has cutOthers enabled
+    if (pad.cutOthers) {
+      Array.from(activeVoices.keys()).forEach(otherKey => {
+        if (otherKey !== key) {
+          const otherIdx = resolvePadKeyInActiveSet(otherKey);
+          const fadeSec = otherIdx !== -1 ? getPadStopFadeSec(state.activeBank, otherIdx) : 0.02;
+          stopPadVoices(otherKey, fadeSec);
+        }
+      });
     }
 
     if (pad.mode === 'retrigger' || pad.mode === 'hold') {
@@ -2613,7 +2844,7 @@
     const bank = state.banks[bankIdx];
     const pad = bank && bank.pads[padIdx];
     if (pad && pad.mode === 'hold') {
-      stopPadVoices(padKey(bankIdx, padIdx), 0.04);
+      stopPadVoices(padKey(bankIdx, padIdx), pad.fadeOnStop ? state.fadeDuration : 0.04);
     }
   }
 
@@ -2735,6 +2966,7 @@
 
   async function saveMetaToDB() {
     if (!dbInstance) return;
+    setUnsavedExport(true);
     try {
       const tx = dbInstance.transaction('meta', 'readwrite');
       tx.objectStore('meta').put({
@@ -3009,7 +3241,7 @@
             <button type="button" class="pad-edit-btn" title="パッド設定・音源登録" aria-label="パッド設定">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             </button>
-            <button type="button" class="pad-remove-btn" title="この枠を削除" aria-label="枠を削除">✕</button>
+            <button type="button" class="pad-remove-btn" title="この枠を削除（後ろのパッドと設定がそのまま左に詰まります）" aria-label="枠を削除">✕</button>
           </div>
         </div>
         <div class="pad-center">
@@ -3017,6 +3249,11 @@
           <div class="pad-source">${hasAudio ? escapeHtml(pad.fileName) : `パッド ${idx + 1}`}</div>
         </div>
         <div class="pad-footer">
+          <div class="pad-toggle-row">
+            <button type="button" class="pad-mini-toggle pad-loop-toggle ${pad.mode === 'loop' ? 'on-loop' : ''}" title="ループ再生 ON/OFF">🔁 ループ ${pad.mode === 'loop' ? 'ON' : 'OFF'}</button>
+            <button type="button" class="pad-mini-toggle pad-fade-toggle ${pad.fadeOnStop ? 'on-fade' : ''}" title="このパッドの停止時にフェードアウトさせるか切替">フェード ${pad.fadeOnStop ? 'ON' : 'OFF'}</button>
+            <button type="button" class="pad-mini-toggle pad-cut-toggle ${pad.cutOthers ? 'on-cut' : ''}" title="この音を鳴らした瞬間に、鳴っている他の音を自動で止める">他を停止 ${pad.cutOthers ? 'ON' : 'OFF'}</button>
+          </div>
           <div class="pad-vol-row">
             <button type="button" class="pad-vol-btn pad-vol-down" title="このパッドの音量を下げる" aria-label="音量ダウン">−</button>
             <input type="range" class="range-input boost pad-vol-slider" min="0" max="1.5" step="0.01" value="${pad.volume}" aria-label="個別音量スライダー">
@@ -3073,12 +3310,32 @@
         await removePadAt(state.activeBank, idx);
       });
 
+      const loopToggleBtn = card.querySelector('.pad-loop-toggle');
+      const fadeToggleBtn = card.querySelector('.pad-fade-toggle');
+      const cutToggleBtn = card.querySelector('.pad-cut-toggle');
+      [loopToggleBtn, fadeToggleBtn, cutToggleBtn].forEach(b => {
+        b.addEventListener('pointerdown', (e) => e.stopPropagation());
+        b.addEventListener('pointerup', (e) => e.stopPropagation());
+      });
+      loopToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePadLoop(state.activeBank, idx);
+      });
+      fadeToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePadFade(state.activeBank, idx);
+      });
+      cutToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePadCutOthers(state.activeBank, idx);
+      });
+
       const stopOneBtn = card.querySelector('.pad-stop-btn');
       stopOneBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
       stopOneBtn.addEventListener('pointerup', (e) => e.stopPropagation());
       stopOneBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        stopPadVoices(padKey(state.activeBank, idx), 0.02);
+        stopPadVoices(padKey(state.activeBank, idx), getPadStopFadeSec(state.activeBank, idx));
       });
 
       const keyBadgeBtn = card.querySelector('.key-badge-btn');
@@ -3142,7 +3399,7 @@
 
       card.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        if (e.target.closest('.pad-edit-btn, .pad-remove-btn, .pad-stop-btn, .pad-vol-btn, .pad-vol-slider, .pad-vol-steps, .pad-color-dot, .key-badge-btn')) return;
+        if (e.target.closest('.pad-edit-btn, .pad-remove-btn, .pad-stop-btn, .pad-mini-toggle, .pad-vol-btn, .pad-vol-slider, .pad-vol-steps, .pad-color-dot, .key-badge-btn')) return;
 
         if (bulkMode) {
           if (selectedPadIndices.has(idx)) selectedPadIndices.delete(idx);
@@ -3222,7 +3479,7 @@
 
       card.addEventListener('contextmenu', (e) => {
         e.preventDefault();
-        stopPadVoices(padKey(state.activeBank, idx), 0.02);
+        stopPadVoices(padKey(state.activeBank, idx), getPadStopFadeSec(state.activeBank, idx));
       });
 
       // Drag & Drop MP3 directly onto pad
@@ -3300,8 +3557,10 @@
     // Check global stop keys
     if (state.stopKeyCode && keyCode === state.stopKeyCode) {
       notes.push(`「${label}」は全体の停止キーと重複しています（全体停止が優先されます）`);
-    } else if (keyCode === 'Escape' || keyCode === 'Space' || keyCode === 'Backspace') {
-      notes.push(`「${label}」は標準の全体停止キーと重複しています（全体停止が優先されます）`);
+    } else if (keyCode === 'Escape') {
+      notes.push(`「${label}」は標準のフェードアウトキーと重複しています（フェードが優先されます）`);
+    } else if (keyCode === 'Space' || keyCode === 'Backspace') {
+      notes.push(`「${label}」は標準の緊急全停止キーと重複しています（全停止が優先されます）`);
     }
 
     const bank = state.banks[bankIdx];
@@ -3398,14 +3657,46 @@
     updateRangeFill(padVolRange);
     padVolText.textContent = `${Math.round((tempEdit.volume ?? 1) * 100)}%`;
     renderSwatches(tempEdit.color || PALETTE[0]);
+    initialEditSnapshot = getCurrentEditSnapshot();
 
     editModal.classList.add('open');
+  }
+
+  function getCurrentEditSnapshot() {
+    if (!tempEdit) return '';
+    return JSON.stringify({
+      name: padNameInput.value.trim(),
+      keyCode: tempEdit.keyCode || '',
+      midiNote: tempEdit.midiNote ?? null,
+      volUpKey: tempEdit.volUpKey || '',
+      volDownKey: tempEdit.volDownKey || '',
+      stopKey: tempEdit.stopKey || '',
+      mode: padModeSelect.value,
+      volume: parseFloat(padVolRange.value),
+      color: tempEdit.color || '',
+      hasPendingFile: Boolean(pendingFileData)
+    });
+  }
+
+  function isEditModalDirty() {
+    if (!editModal.classList.contains('open') || !tempEdit) return false;
+    return getCurrentEditSnapshot() !== initialEditSnapshot;
+  }
+
+  function requestCloseEditModal() {
+    if (isEditModalDirty()) {
+      unsavedModal.classList.add('open');
+      return;
+    }
+    closeEditModalFn();
   }
 
   function closeEditModalFn() {
     clearLearnListeningUI();
     editingPadIdx = null;
     pendingFileData = null;
+    initialEditSnapshot = '';
+    unsavedModal.classList.remove('open');
     editModal.classList.remove('open');
   }
 
@@ -3491,6 +3782,7 @@
         audio: audioDump
       };
       downloadJson(payload, `${sanitizeFilename(bank.name)}.json`);
+      setUnsavedExport(false);
       showToast(`「${bank.name}.json」を保存しました`);
     } catch (_) {
       showToast('セットの保存に失敗しました', 'error');
@@ -3557,6 +3849,7 @@
         audio: audioDump
       };
       downloadJson(payload, `pon-dashi-all-${new Date().toISOString().slice(0, 10)}.json`);
+      setUnsavedExport(false);
       showToast('全セットのバックアップを書き出しました');
     } catch (_) {
       showToast('書き出しに失敗しました', 'error');
@@ -3698,7 +3991,11 @@
         return;
       }
       if (e.code === 'Escape') {
-        closeEditModalFn();
+        if (unsavedModal.classList.contains('open')) {
+          unsavedModal.classList.remove('open');
+        } else {
+          requestCloseEditModal();
+        }
       }
       return;
     }
@@ -3761,7 +4058,7 @@
         listeningForStopKey = false;
         saveMetaToDB();
         updateStopKeyUI();
-        showToast('停止キーを標準 (Esc / Space) に戻しました');
+        showToast('停止キーを標準 (Space / Backspace) に戻しました');
       } else {
         state.stopKeyCode = e.code;
         listeningForStopKey = false;
@@ -3784,18 +4081,14 @@
       stopAllSounds(0);
       return;
     }
-    if (e.code === 'Escape' || e.code === 'Backspace') {
+    if (e.code === 'Space' || e.code === 'Backspace') {
       e.preventDefault();
       stopAllSounds(0);
       return;
     }
-    if (e.code === 'Space') {
+    if (e.code === 'Escape') {
       e.preventDefault();
-      if (e.shiftKey) {
-        stopAllSounds(state.fadeDuration);
-      } else {
-        stopAllSounds(0);
-      }
+      stopAllSounds(state.fadeDuration);
       return;
     }
 
@@ -3817,7 +4110,7 @@
     bank.pads.forEach((pad, idx) => {
       if (pad.stopKey && pad.stopKey === e.code) {
         e.preventDefault();
-        stopPadVoices(padKey(state.activeBank, idx), 0.02);
+        stopPadVoices(padKey(state.activeBank, idx), getPadStopFadeSec(state.activeBank, idx));
         stopMatched = true;
       }
     });
@@ -3845,7 +4138,7 @@
       if (pad.keyCode && pad.keyCode === e.code) {
         e.preventDefault();
         if (e.shiftKey) {
-          stopPadVoices(padKey(state.activeBank, idx), 0.02);
+          stopPadVoices(padKey(state.activeBank, idx), getPadStopFadeSec(state.activeBank, idx));
           return;
         }
         if (pad.mode === 'hold') {
@@ -4064,9 +4357,9 @@
   });
 
   // Edit Modal Controls
-  closeEditModal.addEventListener('click', closeEditModalFn);
+  closeEditModal.addEventListener('click', requestCloseEditModal);
   editModal.addEventListener('click', (e) => {
-    if (e.target === editModal) closeEditModalFn();
+    if (e.target === editModal) requestCloseEditModal();
   });
   bankModal.addEventListener('click', (e) => {
     if (e.target === bankModal) bankModal.classList.remove('open');
@@ -4410,6 +4703,8 @@
         pad.volUpKey = ps.volUpKey ?? '';
         pad.volDownKey = ps.volDownKey ?? '';
         pad.stopKey = ps.stopKey ?? '';
+        pad.fadeOnStop = Boolean(ps.fadeOnStop);
+        pad.cutOthers = Boolean(ps.cutOthers);
         pad.mode = ps.mode || pad.mode;
         pad.color = ps.color || pad.color;
         setPadVolume(state.activeBank, idx, ps.volume ?? 1.0, false, true);
@@ -4463,7 +4758,9 @@
         keyCode: p.keyCode,
         volUpKey: p.volUpKey,
         volDownKey: p.volDownKey,
-        stopKey: p.stopKey || ''
+        stopKey: p.stopKey || '',
+        fadeOnStop: Boolean(p.fadeOnStop),
+        cutOthers: Boolean(p.cutOthers)
       }))
     };
     state.presets.unshift(snapshot);
@@ -4481,11 +4778,18 @@
   });
 
   // ---- Pad Slot Management (Hide / Remove / Prune / Add) ----
+  function setUnsavedExport(flag) {
+    hasUnsavedExport = Boolean(flag);
+    if (unsavedBadge) unsavedBadge.classList.toggle('show', hasUnsavedExport);
+    if (exportCurrentSetBtn) exportCurrentSetBtn.classList.toggle('btn-needs-save', hasUnsavedExport);
+    if (exportBtn) exportBtn.classList.toggle('btn-needs-save', hasUnsavedExport);
+  }
+
   function updateStopKeyUI() {
     if (state.stopKeyCode) {
       stopKeyHint.textContent = formatKeyCode(state.stopKeyCode);
     } else {
-      stopKeyHint.textContent = 'Esc / Space';
+      stopKeyHint.textContent = 'Space';
     }
     setStopKeyBtn.classList.toggle('listening', listeningForStopKey);
     setStopKeyBtn.textContent = listeningForStopKey ? 'キーを押す...' : '停止キー変更';
@@ -4545,6 +4849,7 @@
     decodedBuffers.delete(key);
     await saveAudioToDB(key, null);
 
+    if (editModal.classList.contains('open')) closeEditModalFn();
     bank.pads.splice(padIdx, 1);
     selectedPadIndices.clear();
     inlineKeyPadIdx = null;
@@ -4591,6 +4896,7 @@
       showToast('削除できる空き枠はありません', 'warn');
       return;
     }
+    if (editModal.classList.contains('open')) closeEditModalFn();
     bank.pads = kept;
     selectedPadIndices.clear();
     inlineKeyPadIdx = null;
@@ -4610,6 +4916,25 @@
     if (e.target === helpModal) helpModal.classList.remove('open');
   });
 
+  // ---- Unsaved Changes Confirmation & Tab Close Guard ----
+  closeUnsavedModal.addEventListener('click', () => unsavedModal.classList.remove('open'));
+  unsavedCancelBtn.addEventListener('click', () => unsavedModal.classList.remove('open'));
+  unsavedDiscardBtn.addEventListener('click', () => closeEditModalFn());
+  unsavedSaveBtn.addEventListener('click', () => {
+    unsavedModal.classList.remove('open');
+    savePadBtn.click();
+  });
+  unsavedModal.addEventListener('click', (e) => {
+    if (e.target === unsavedModal) unsavedModal.classList.remove('open');
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (isEditModalDirty() || hasUnsavedExport) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
   // ---- Boot ----
   async function boot() {
     initDefaultBanks();
@@ -4626,6 +4951,7 @@
     updateHideEmptyUI();
     updateStopKeyUI();
     updateLockUI();
+    setUnsavedExport(false);
     renderPads();
     initMIDI();
     requestAnimationFrame(animateLoop);
